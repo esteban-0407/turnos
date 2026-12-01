@@ -58,6 +58,7 @@ dialog input{font:inherit;width:100%;padding:8px;border-radius:8px;border:1px so
 <div class="tr2" style="grid-template-columns:1fr 1fr"><label style="font-size:12px">Horas<input id="oh2" type="number" min="0" step="0.5" inputmode="decimal"></label><label style="font-size:12px">Empiezan a las<input id="ohs2" type="time"></label></div>
 <label>Nota (opcional)<input id="on" type="text" maxlength="80"></label>
 <label class="chk"><input id="of" type="checkbox">Día festivo (los domingos cuentan solos)</label>
+<label>Auxilio de transporte de este día<select id="axs"><option value="">Automático (según tus ajustes)</option><option value="S">Sí cuenta</option><option value="N">No cuenta</option></select></label>
 <div id="pv" class="sum" style="margin:6px 0;padding:8px"></div><div class="act"><button id="cx">Cancelar</button><button id="ok" style="background:var(--acc);color:#fff">Guardar</button></div></dialog>
 <dialog id="prd" style="width:min(96vw,460px)"><div style="font-weight:700">Primas y prestaciones</div>
 <label>Semestre<select id="psem"></select></label>
@@ -110,8 +111,8 @@ function pay(only){
  if(only)return h.split('<div class="note">')[0];$('pay').innerHTML=h}
 let dsh=null;
 function mkds(){$('ds').innerHTML='';['M','T','N'].concat(CFG.custom.map(c=>c.id)).forEach(id=>{const s=SH.find(x=>x.id===id),b=document.createElement('button');b.textContent=s.n;b.style.cssText='background:'+s.c+';color:#1b1f23;border:3px solid '+(dsh===id?'#000':'transparent');b.onclick=()=>{dsh=dsh===id?null:id;mkds();prev()};$('ds').appendChild(b)})}
-function prev(){const old=data[sel];data[sel]=Object.assign({},old||{},{s:dsh||undefined,o:(parseFloat($('oh').value)||0)+(parseFloat($('oh2').value)||0)||undefined,oh:$('ohs').value||undefined,o2:parseFloat($('oh2').value)||undefined,oh2:$('ohs2').value||undefined,f:$('of').checked||undefined});const h=pay(+sel.slice(8)),dv=dayVal(+sel.slice(8));if(old)data[sel]=old;else delete data[sel];$('pv').innerHTML='<b>Cálculo del día</b>'+(h||'<div class="note">Sin recargos ni extras.</div>')+((parseFloat($('oh').value)>0&&!$('ohs').value&&!CFG.t[dsh])?'<div class="note">Sin turno ni hora de inicio: las extras se cuentan desde las 6:00 a. m.</div>':'')+(dv?'<div class="row tot"><span>'+(((parseFloat($('oh').value)||0)+(parseFloat($('oh2').value)||0))>0?'Valor total del día (con extras)':'Valor del día')+'</span><span>'+cop(dv)+'</span></div>':'')+((CFG.t[dsh]||parseFloat($('oh').value)>0||(dsh==='L'&&CFG.auxd!=='T')||(dsh==='V'&&CFG.auxd==='TLV'))&&auxMonthly()&&CFG.auxm!=='M'?'<div class="note">Auxilio de transporte de este día: '+cop(auxMonthly()/30)+' (se suma en la quincena que elegiste).</div>':'')+((h&&CFG.sal>0)?'<div class="note">Recargos y extras de este día se pagan en la '+ql(payQ(pd(sel)))+'.</div>':'')+(CFG.sal>0?'':'<div class="note">Pon tu salario en ⚙️ para ver pesos.</div>')}
-$('oh').oninput=prev;$('ohs').oninput=prev;$('oh2').oninput=prev;$('ohs2').oninput=prev;$('e1').onclick=()=>{$('oh').value=12;$('ohs').value='18:00';prev()};$('e2').onclick=()=>{$('oh').value=12;$('ohs').value='06:00';prev()};$('of').onchange=prev;
+function prev(){const old=data[sel];data[sel]=Object.assign({},old||{},{s:dsh||undefined,o:(parseFloat($('oh').value)||0)+(parseFloat($('oh2').value)||0)||undefined,oh:$('ohs').value||undefined,o2:parseFloat($('oh2').value)||undefined,oh2:$('ohs2').value||undefined,f:$('of').checked||undefined});const h=pay(+sel.slice(8)),dv=dayVal(+sel.slice(8));if(old)data[sel]=old;else delete data[sel];$('pv').innerHTML='<b>Cálculo del día</b>'+(h||'<div class="note">Sin recargos ni extras.</div>')+((parseFloat($('oh').value)>0&&!$('ohs').value&&!CFG.t[dsh])?'<div class="note">Sin turno ni hora de inicio: las extras se cuentan desde las 6:00 a. m.</div>':'')+(dv?'<div class="row tot"><span>'+(((parseFloat($('oh').value)||0)+(parseFloat($('oh2').value)||0))>0?'Valor total del día (con extras)':'Valor del día')+'</span><span>'+cop(dv)+'</span></div>':'')+(($('axs').value==='S'||($('axs').value!=='N'&&(CFG.t[dsh]||parseFloat($('oh').value)>0||(dsh==='L'&&CFG.auxd!=='T')||(dsh==='V'&&CFG.auxd==='TLV'))))&&auxMonthly()&&CFG.auxm!=='M'?'<div class="note">Auxilio de transporte de este día: '+cop(auxMonthly()/30)+' (se suma en la quincena que elegiste).</div>':'')+((h&&CFG.sal>0)?'<div class="note">Recargos y extras de este día se pagan en la '+ql(payQ(pd(sel)))+'.</div>':'')+(CFG.sal>0?'':'<div class="note">Pon tu salario en ⚙️ para ver pesos.</div>')}
+$('oh').oninput=prev;$('ohs').oninput=prev;$('oh2').oninput=prev;$('axs').onchange=prev;$('ohs2').oninput=prev;$('e1').onclick=()=>{$('oh').value=12;$('ohs').value='18:00';prev()};$('e2').onclick=()=>{$('oh').value=12;$('ohs').value='06:00';prev()};$('of').onchange=prev;
 const DN=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'],fd=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear(),iso=d=>key(d.getFullYear(),d.getMonth(),d.getDate()),pd=s=>{const p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])};
 function dayAgg(dt){const y=dt.getFullYear(),mo=dt.getMonth(),i=dt.getDate(),r=data[key(y,mo,i)]||{},t=CFG.t[r.s],A={};let wk=0,end=360;
  const go=(a,dur,ex)=>{for(let m=0;m<dur;m++){const x=new Date(y,mo,i,0,a+m),h=x.getHours(),nt=h>=19||h<6,d=x.getDay()===0||!!(data[iso(x)]||{}).f,c=ex?(d?(nt?'edn':'edd'):(nt?'en':'ed')):(d?(nt?'rdn':'rd'):(nt?'rn':null));if(c)A[c]=(A[c]||0)+1}};
@@ -124,7 +125,7 @@ function report(f,t){
  for(let d=new Date(f);d<=t;d.setDate(d.getDate()+1)){
   const x=dayAgg(d),A=x.A,wk=iso(new Date(d.getFullYear(),d.getMonth(),d.getDate()-d.getDay())),vr=vs(A,RL),ve=vs(A,EL),pb=x.wk?CFG.sal/30:0;
   const w=W[wk]||(W[wk]={f:new Date(d),t:null,dias:0,wk:0,ex:0,A:{}});
-  w.t=new Date(d);w.wk+=x.wk;w.ex+=x.ex;if(x.wk)w.dias++;ks.forEach(k=>w.A[k]=(w.A[k]||0)+(A[k]||0));
+  w.t=new Date(d);w.wk+=x.wk;w.ex+=x.ex;if(wd(x))w.dias++;ks.forEach(k=>w.A[k]=(w.A[k]||0)+(A[k]||0));
   if(x.r.s||x.ex||x.r.f){const s=SH.find(z=>z.id===x.r.s);det.push([fd(d),DN[d.getDay()],s?s.n:'',x.r.f?'Sí':'',{v:x.wk/60,s:3},{v:x.ex/60,s:3}].concat(ks.map(k=>({v:(A[k]||0)/60,s:3})),[{v:pb,s:2},{v:vr,s:2},{v:ve,s:2},{v:pb+vr+ve,s:2},(vr+ve)?ql(payQ(d)):'']))}}
  const sum=[['Semana (Dom–Sáb)','Desde','Hasta','Días trabajados','Horas trabajadas','Horas extras','Horas con recargo','Valor recargos','Valor extras','Total recargos + extras'].map(H)];
  const des=[['Semana','Concepto','Adicional','Horas','Valor hora ordinaria','Valor'].map(H)];
@@ -187,7 +188,7 @@ $('hadd').onclick=()=>{const n=document.querySelectorAll('#hl .hr').length;$('hl
 $('hs').onclick=()=>{const old=CFG.custom.map(c=>c.id),L=[];
  document.querySelectorAll('#hl .hr').forEach(r=>{const n=r.querySelector('.hn'),a=r.querySelector('.ha').value,b=r.querySelector('.hb').value;if(a&&b)L.push({id:n.dataset.id,n:n.value.trim()||(a+'–'+b),a,b,c:n.dataset.c})});
  const ids=L.map(c=>c.id);
- Object.keys(data).forEach(k=>{const s=data[k].s;if(old.includes(s)&&!ids.includes(s)){delete data[k].s;if(!data[k].o&&!data[k].t&&!data[k].f)delete data[k]}});
+ Object.keys(data).forEach(k=>{const s=data[k].s;if(old.includes(s)&&!ids.includes(s)){delete data[k].s;if(!data[k].o&&!data[k].t&&!data[k].f&&!data[k].ax)delete data[k]}});
  CFG.custom=L;Object.keys(CFG.t).forEach(k=>{if(isC(k))delete CFG.t[k]});applyC();if(!SH.some(x=>x.id===brush))brush='N';
  try{localStorage.setItem('turnos-cfg',JSON.stringify(CFG))}catch(e){}save();$('hd').close();render()};
 $('hc').onclick=()=>$('hd').close();
@@ -211,7 +212,7 @@ function quin(){if(!(CFG.sal>0)){$('qn').innerHTML='';return}
  const n=new Date(Y,M+1,0).getDate(),mn=new Date(Y,M,1).toLocaleDateString('es',{month:'short'}),pm=payMap(),pre=Y+'-'+M+'-';let h='<h2 style="margin-top:14px">Pago por quincena</h2>';
  let dm=0;for(let i=1;i<=n;i++)if(ad(dayAgg(new Date(Y,M,i))))dm++;[[1,15],[16,n]].forEach((q,qi)=>{let dias=0,da=0;for(let i=q[0];i<=q[1];i++){const x=dayAgg(new Date(Y,M,i));if(wd(x))dias++;if(ad(x))da++}
   const o=pm[pre+(qi+1)]||{vr:0,ve:0},r=qn(o.vr,o.ve,qi+1,dm,da);
-  h+='<div class="row"><b>'+(qi+1)+'.ª quincena ('+q[0]+'–'+q[1]+' '+mn+')</b><span class="big" style="font-size:20px">'+cop(r.net)+'</span></div><div class="note" style="margin:0 0 8px">'+dias+' días trabajados · salario '+cop(r.sal)+(r.aux?' · auxilio '+cop(r.aux):'')+' · recargos '+cop(r.vr)+' · extras '+cop(r.ve)+(o.f?' (generados del '+fd(pd(o.f))+' al '+fd(pd(o.t))+')':'')+(r.d?' · descuentos −'+cop(r.d):'')+'</div>'});
+  h+='<div class="row"><b>'+(qi+1)+'.ª quincena ('+q[0]+'–'+q[1]+' '+mn+')</b><span class="big" style="font-size:20px">'+cop(r.net)+'</span></div><div class="note" style="margin:0 0 8px">'+dias+' días trabajados · salario '+cop(r.sal)+(r.aux?' · auxilio '+cop(r.aux)+(r.nd?' ('+r.nd+' días)':''):'')+' · recargos '+cop(r.vr)+' · extras '+cop(r.ve)+(o.f?' (generados del '+fd(pd(o.f))+' al '+fd(pd(o.t))+')':'')+(r.d?' · descuentos −'+cop(r.d):'')+'</div>'});
  let pen=0;Object.keys(data).forEach(k=>{if(k.slice(0,7)!==Y+'-'+String(M+1).padStart(2,'0'))return;const d=pd(k),q=payQ(d);if(q!==pre+'1'&&q!==pre+'2'){const x=dayAgg(d);pen+=vv(x.A,RLg)+vv(x.A,ELg)}});
  if(pen)h+='<div class="row"><span>Generado este mes, se paga en otra quincena</span><b>'+cop(pen)+'</b></div>';
  $('qn').innerHTML=h+'<div class="note">Estimado = salario ÷ 2 + los recargos y extras que tu empresa paga en esa quincena (según tus fechas de reporte)'+(auxMonthly()?' + subsidio de transporte'+(CFG.auxm==='M'?'':' (valor ÷ 30 por día que cuenta)'):'')+(CFG.dsc?' − descuentos':'')+'. Cada día trabajado vale salario ÷ 30 más lo que sume ese día.</div>'}
@@ -245,11 +246,11 @@ function prox(){const t=new Date(),td=iso(new Date(t.getFullYear(),t.getMonth(),
  $('prx').innerHTML='<div class="note" style="margin:0 0 8px;font-size:13px;color:var(--fg)">📌 Próximo cierre de novedades: <b>'+lab(c)+'</b><br>💵 Próximo pago de nómina: <b>'+lab(p)+'</b>'+(pr?'<br>🎁 '+CAL.prest[pr]+': <b>'+lab(pr)+'</b>':'')+'</div>'}
 $('pcal').onclick=()=>{$('pl').innerHTML=calPer().map(prow).join('');bindP()};
 const SMMLV=1750905,AUX26=249095,wd=x=>x.wk>0||x.ex>0;
-const ad=x=>wd(x)||(x.r.s==='L'&&(CFG.auxd||'TL')!=='T')||(x.r.s==='V'&&CFG.auxd==='TLV');
+const ad=x=>x.r.ax==='S'?true:x.r.ax==='N'?false:(wd(x)||(x.r.s==='L'&&(CFG.auxd||'TL')!=='T')||(x.r.s==='V'&&CFG.auxd==='TLV'));
 function auxMonthly(){return CFG.aux>0?CFG.aux:(CFG.sal>0&&CFG.sal<=2*SMMLV?AUX26:0)}
-function qn(vr,ve,q,dm,dq){const AX=auxMonthly(),m=CFG.auxq||'2',dly=AX/30;let aux;
- if(CFG.auxm==='M')aux=m==='0'?AX/2:(String(q)===m?AX:0);else aux=m==='0'?dly*(dq||0):(String(q)===m?dly*(dm||0):0);
- const sal=CFG.sal/2,g=sal+vr+ve,d=g*(CFG.dsc||0)/100;return{sal,aux,vr,ve,g,d,net:g+aux-d}}
+function qn(vr,ve,q,dm,dq){const AX=auxMonthly(),m=CFG.auxq||'2',dly=AX/30;let aux,nd=0;
+ if(CFG.auxm==='M')aux=m==='0'?AX/2:(String(q)===m?AX:0);else{nd=m==='0'?(dq||0):(String(q)===m?(dm||0):0);aux=dly*nd}
+ const sal=CFG.sal/2,g=sal+vr+ve,d=g*(CFG.dsc||0)/100;return{sal,aux,nd,vr,ve,g,d,net:g+aux-d}}
 $('gear').onclick=()=>{$('sal').value=CFG.sal||'';$('aux').value=CFG.aux||'';$('dsc').value=CFG.dsc||'';$('auxq').value=CFG.auxq||'2';$('auxm').value=CFG.auxm||'D';$('auxd').value=CFG.auxd||'TL';$('xc').value=CFG.xc||'#b39dfa';$('hrs').value=CFG.hrs;$('tms').innerHTML=['M','T','N'].map(id=>{const s=SH.find(x=>x.id===id);return '<div class="tr"><b>'+s.l+'</b><input type="time" data-id="'+id+'" data-i="0" value="'+CFG.t[id][0]+'"><input type="time" data-id="'+id+'" data-i="1" value="'+CFG.t[id][1]+'"></div>'}).join('');$('cfgd').showModal()};
 $('cc').onclick=()=>$('cfgd').close();
 $('cs').onclick=()=>{CFG.sal=parseFloat($('sal').value)||0;CFG.hrs=parseFloat($('hrs').value)||210;CFG.aux=parseFloat($('aux').value)||0;CFG.dsc=parseFloat($('dsc').value)||0;CFG.auxq=$('auxq').value;CFG.auxm=$('auxm').value;CFG.auxd=$('auxd').value;CFG.xc=$('xc').value;document.querySelectorAll('#tms input').forEach(e=>{if(e.value)CFG.t[e.dataset.id][+e.dataset.i]=e.value});try{localStorage.setItem('turnos-cfg',JSON.stringify(CFG))}catch(e){}$('cfgd').close();render()};
@@ -275,9 +276,9 @@ function render(){
  $('cnt').innerHTML=Object.entries(cnt).map(([a,b])=>'<div class="row"><span>'+a+'</span><span>'+b+' días</span></div>').join('');
 }
 function tap(i){const k=key(Y,M,i);
- if(mode==='P'){if(brush==='X'){if(data[k]){delete data[k].s;if(!data[k].o&&!data[k].t&&!data[k].f)delete data[k]}}else if(brush==='F'){const r=data[k]||{};r.f=r.f?undefined:true;data[k]=r;if(!r.s&&!r.o&&!r.t&&!r.f)delete data[k]}else{data[k]=Object.assign(data[k]||{},{s:brush})}save();render()}
- else{sel=k;const r=data[k]||{};$('dt').textContent=i+' de '+new Date(Y,M,1).toLocaleDateString('es',{month:'long'});$('oh').value=(r.o?(r.o-(r.o2||0))||'':'');$('ohs').value=r.oh||'';$('oh2').value=r.o2||'';$('ohs2').value=r.oh2||'';$('on').value=r.t||'';$('of').checked=!!r.f;dsh=r.s||null;mkds();prev();$('dlg').showModal()}}
-$('ok').onclick=()=>{const h1=parseFloat($('oh').value)||0,h2=parseFloat($('oh2').value)||0,h=h1+h2,t=$('on').value.trim();const r=data[sel]||{};r.o=h>0?h:undefined;r.oh=(h1>0&&$('ohs').value)||undefined;r.o2=h2>0?h2:undefined;r.oh2=(h2>0&&$('ohs2').value)||undefined;r.t=t||undefined;r.f=$('of').checked||undefined;r.s=dsh||undefined;data[sel]=r;if(!r.s&&!r.o&&!r.t&&!r.f)delete data[sel];save();$('dlg').close();render()};
+ if(mode==='P'){if(brush==='X'){if(data[k]){delete data[k].s;if(!data[k].o&&!data[k].t&&!data[k].f&&!data[k].ax)delete data[k]}}else if(brush==='F'){const r=data[k]||{};r.f=r.f?undefined:true;data[k]=r;if(!r.s&&!r.o&&!r.t&&!r.f&&!r.ax)delete data[k]}else{data[k]=Object.assign(data[k]||{},{s:brush})}save();render()}
+ else{sel=k;const r=data[k]||{};$('dt').textContent=i+' de '+new Date(Y,M,1).toLocaleDateString('es',{month:'long'});$('oh').value=(r.o?(r.o-(r.o2||0))||'':'');$('ohs').value=r.oh||'';$('oh2').value=r.o2||'';$('ohs2').value=r.oh2||'';$('on').value=r.t||'';$('of').checked=!!r.f;dsh=r.s||null;$('axs').value=r.ax||'';mkds();prev();$('dlg').showModal()}}
+$('ok').onclick=()=>{const h1=parseFloat($('oh').value)||0,h2=parseFloat($('oh2').value)||0,h=h1+h2,t=$('on').value.trim();const r=data[sel]||{};r.o=h>0?h:undefined;r.oh=(h1>0&&$('ohs').value)||undefined;r.o2=h2>0?h2:undefined;r.oh2=(h2>0&&$('ohs2').value)||undefined;r.t=t||undefined;r.f=$('of').checked||undefined;r.s=dsh||undefined;r.ax=$('axs').value||undefined;data[sel]=r;if(!r.s&&!r.o&&!r.t&&!r.f&&!r.ax)delete data[sel];save();$('dlg').close();render()};
 $('cx').onclick=()=>$('dlg').close();
 document.querySelectorAll('.qa button').forEach(b=>b.onclick=()=>{$('oh').value=b.dataset.h;prev()});
 $('mP').onclick=()=>{mode='P';render()};$('mE').onclick=()=>{mode='E';render()};
