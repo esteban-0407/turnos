@@ -65,7 +65,7 @@ dialog input{font:inherit;width:100%;padding:8px;border-radius:8px;border:1px so
 <label class="chk"><input id="of" type="checkbox">Día festivo (los domingos cuentan solos)</label>
 <label>Auxilio de transporte de este día<select id="axs"><option value="">Automático (según tus ajustes)</option><option value="S">Sí cuenta</option><option value="N">No cuenta</option></select></label>
 <div id="pv" class="sum" style="margin:6px 0;padding:8px"></div><div class="act"><button id="cx">Cancelar</button><button id="ok" style="background:var(--acc);color:#fff">Guardar</button></div></dialog>
-<dialog id="kd"><div id="kdt" style="font-weight:700"></div><div class="note" style="margin-top:2px">Turnos marcados ese día. Las horas que pasen de la meta de la semana cuentan como extras solas.</div>
+<dialog id="kd"><div id="kdt" style="font-weight:700"></div><div class="note" style="margin-top:2px">Turnos marcados ese día. Pasadas las horas ordinarias del turno o la meta de la semana, el tiempo cuenta como extra.</div>
 <div id="kl"></div><button id="kadd" style="margin:6px 0;width:100%">＋ Agregar turno manual</button>
 <div style="font-size:13px;color:var(--mut)">Tipo de día (si no trabajas)</div>
 <div class="qb" id="kty"><button data-t="">Normal</button><button data-t="L">Libre</button><button data-t="V">Vacaciones</button></div>
@@ -95,6 +95,7 @@ dialog input{font:inherit;width:100%;padding:8px;border-radius:8px;border:1px so
 <label>Subsidio de transporte: se consigna en<select id="auxq"><option value="2">la 2.ª quincena (mes completo)</option><option value="1">la 1.ª quincena (mes completo)</option><option value="0">las dos quincenas (mitad en cada una)</option></select></label>
 <label>Descuentos de ley % (opcional; salud + pensión = 8)<input id="dsc" type="number" min="0" step="0.5" inputmode="decimal"></label>
 <label>Tiempo en modo marcado<select id="mtm"><option value="R">Horas cerradas (redondear a la hora más cercana)</option><option value="C">Solo horas completas (sin los minutos sueltos)</option><option value="E">Minutos exactos</option></select></label>
+<label>Horas ordinarias por turno en modo marcado (0 = sin límite diario)<input id="dh" type="number" min="0" step="0.5" inputmode="decimal"></label>
 <label>Meta semanal en modo marcado (horas)<input id="wm" type="number" min="1" inputmode="numeric"></label>
 <label>La semana empieza el<select id="ws"><option value="1">Lunes</option><option value="0">Domingo</option></select></label>
 <label>Color de las extras<input id="xc" type="color" style="height:40px;padding:2px"></label>
@@ -272,25 +273,25 @@ const ft=ms=>{const d=new Date(ms),m=d.getMinutes();return d.getHours()+(m?':'+S
 const hh=m=>{m=Math.max(0,Math.round(m));const h=Math.floor(m/60),n=m%60;return h+' h'+(n?' '+n+' min':'')},mesC=d=>d.toLocaleDateString('es',{month:'short'}),ftl=ms=>{const d=new Date(ms),t=new Date();return (iso(d)===iso(t)?'':d.getDate()+' '+mesC(d)+', ')+d.toLocaleTimeString('es',{hour:'numeric',minute:'2-digit'})};
 const mkShift=r=>{if(!(r.mk&&r.mk.length))return null;const h=new Date(r.mk[0][0]).getHours();return h>=4&&h<12?'M':h>=12&&h<19?'T':'N'};
 const WKC={},wkMeta=()=>(CFG.wm>0?CFG.wm:42)*60,wkSt=()=>CFG.ws===0?0:1;
-function wkInfo(dt){const st=wkSt(),d0=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()-((dt.getDay()-st+7)%7)),days=[],iv=[];let sig=st+'|'+wkMeta()+'|'+(CFG.mtm||'R');
+function wkInfo(dt){const st=wkSt(),d0=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()-((dt.getDay()-st+7)%7)),days=[],iv=[];let sig=st+'|'+wkMeta()+'|'+(CFG.mtm||'R')+'|'+(CFG.dh===undefined?8:CFG.dh);
  for(let i=0;i<8;i++){const k=iso(new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+i)),r=data[k]||{};days.push(k);if(i<7&&r.mk)r.mk.forEach(p=>iv.push({s:p[0],e:p[1],i}));sig+='|'+(r.f||'')+(i<7&&r.mk?JSON.stringify(r.mk):'')}
  const hit=WKC[days[0]];if(hit&&hit.sig===sig)return hit;
- iv.sort((a,b)=>a.s-b.s);const res=[0,1,2,3,4,5,6].map(()=>({A:{},wk:0,ex:0,lbl:[]})),meta=wkMeta();let cum=0;
+ iv.sort((a,b)=>a.s-b.s);const res=[0,1,2,3,4,5,6].map(()=>({A:{},wk:0,ex:0,lbl:[]})),meta=wkMeta();let cum=0,tot=0;const daily={},lim=(CFG.dh===undefined?8:CFG.dh)>0?(CFG.dh===undefined?8:CFG.dh)*60:1e9;
  iv.forEach(p=>{const o=res[p.i],s0=nm(p.s,1),n=Math.round((nm(p.e,0)-s0)/60000);
-  walk(s0,n,(m,nt,d)=>{const om=Math.max(0,Math.min(m,meta-cum)),em=m-om;
+  walk(s0,n,(m,nt,d)=>{const dl=daily[p.i]||0,cand=Math.max(0,Math.min(m,lim-dl)),om=Math.max(0,Math.min(cand,meta-cum)),em=m-om;
    if(om){const c=d?(nt?'rdn':'rd'):(nt?'rn':null);o.wk+=om;if(c)o.A[c]=(o.A[c]||0)+om}
    if(em){const c=d?(nt?'edn':'edd'):(nt?'en':'ed');o.ex+=em;o.A[c]=(o.A[c]||0)+em}
-   cum+=m});
+   daily[p.i]=dl+cand;cum+=cand;tot+=m});
   if(n>0)o.lbl.push(ft(s0)+'-'+ft(s0+n*60000))});
- const out={sig,res,tot:cum,d0,meta};WKC[days[0]]=out;return out}
+ const out={sig,res,tot,cum,d0,meta};WKC[days[0]]=out;return out}
 function mkAgg(dt,r){const w=wkInfo(dt),i=Math.round((new Date(dt.getFullYear(),dt.getMonth(),dt.getDate())-w.d0)/864e5),o=w.res[i]||{A:{},wk:0,ex:0,lbl:[]};return{r,A:o.A,wk:o.wk,ex:o.ex,base:o.wk+o.ex>0,mk:true,lbl:o.lbl.join(' · ')}}
 function kSave(){try{localStorage.setItem('turnos-cfg',JSON.stringify(CFG))}catch(e){}save()}
 $('mdT').onclick=()=>{CFG.mdo='T';kSave();render()};$('mdK').onclick=()=>{CFG.mdo='K';kSave();render()};
 function kpanel(){if(CFG.mdo!=='K')return;const run=CFG.run,now=Date.now();
  $('ks').innerHTML=run?'🟢 Turno en curso desde <b>'+ftl(run)+'</b> · lleva <b>'+hh((now-run)/60000)+'</b>':'Sin turno en curso. Toca ▶ cuando empieces a trabajar.';
  $('kb1').disabled=!!run;$('kb2').disabled=!run;$('kb3').style.display=run?'inline-block':'none';
- const w=wkInfo(new Date()),ex=w.res.reduce((s,o)=>s+o.ex,0),pct=Math.min(100,Math.round(w.tot/w.meta*100)),d2=new Date(w.d0.getFullYear(),w.d0.getMonth(),w.d0.getDate()+6);
- $('kw').innerHTML='<div style="font-size:13px">Semana '+w.d0.getDate()+' '+mesC(w.d0)+' – '+d2.getDate()+' '+mesC(d2)+': <b>'+hh(w.tot)+' de '+hh(w.meta)+'</b>'+(w.tot<w.meta?' · faltan <b>'+hh(w.meta-w.tot)+'</b>':' · extras <b>'+hh(ex)+'</b>')+'</div><div style="height:8px;border-radius:4px;background:var(--line);margin-top:4px"><div style="height:8px;border-radius:4px;width:'+pct+'%;background:'+(w.tot>=w.meta?(CFG.xc||'#b39dfa'):'var(--acc)')+'"></div></div>'+(run?'<div class="note">Con el turno en curso llevarías '+hh(w.tot+(now-run)/60000)+' (aún no está guardado en el calendario).</div>':'')}
+ const w=wkInfo(new Date()),ex=w.res.reduce((s,o)=>s+o.ex,0),ord=w.res.reduce((q,o)=>q+o.wk,0),pct=Math.min(100,Math.round(ord/w.meta*100)),d2=new Date(w.d0.getFullYear(),w.d0.getMonth(),w.d0.getDate()+6);
+ $('kw').innerHTML='<div style="font-size:13px">Semana '+w.d0.getDate()+' '+mesC(w.d0)+' – '+d2.getDate()+' '+mesC(d2)+': <b>'+hh(ord)+' de '+hh(w.meta)+'</b> ordinarias'+(ord<w.meta?' · faltan <b>'+hh(w.meta-ord)+'</b>':'')+(ex?' · extras <b>'+hh(ex)+'</b>':'')+'</div><div style="height:8px;border-radius:4px;background:var(--line);margin-top:4px"><div style="height:8px;border-radius:4px;width:'+pct+'%;background:'+(ord>=w.meta?(CFG.xc||'#b39dfa'):'var(--acc)')+'"></div></div>'+(run?'<div class="note">Con el turno en curso llevarías '+hh(w.tot+(now-run)/60000)+' (aún no está guardado en el calendario).</div>':'')}
 $('kb1').onclick=()=>{CFG.run=Math.floor(Date.now()/6e4)*6e4;kSave();render()};
 $('kb2').onclick=()=>{const s=CFG.run,e=Math.floor(Date.now()/6e4)*6e4;if(!s)return;delete CFG.run;if(e-s>=60000){const k=iso(new Date(s)),r=data[k]||(data[k]={});(r.mk=r.mk||[]).push([s,e]);r.mk.sort((a,b)=>a[0]-b[0])}kSave();render()};
 $('kb3').onclick=()=>{delete CFG.run;kSave();render()};
@@ -303,7 +304,7 @@ function kDraft(){const L=[];document.querySelectorAll('#kl .hr').forEach(h=>{co
 function kprev(){const d=pd(ksel),old=data[ksel],L=kDraft(),ov=L.some((q,j)=>j&&q[0]<L[j-1][1]);data[ksel]=Object.assign({},old||{},{mk:L.length?L:undefined,f:fval($('kf').checked,d)});
  const x=dayAgg(d),i=+ksel.slice(8),h=pay(i),dv=dayVal(i),w=wkInfo(d);
  if(old)data[ksel]=old;else delete data[ksel];
- $('kv').innerHTML='<b>Cálculo del día</b><div class="row"><span>Horas ordinarias</span><span>'+hh(x.wk)+'</span></div><div class="row"><span>Horas extras</span><span>'+hh(x.ex)+'</span></div>'+(h||'')+(dv?'<div class="row tot"><span>Valor total del día</span><span>'+cop(dv)+'</span></div>':'')+(ov?'<div class="note" style="color:#b00020">⚠ Hay turnos que se cruzan en el tiempo. Revisa las horas.</div>':'')+'<div class="note">Tiempo que se cuenta: <b>'+(x.lbl||'—')+'</b> ('+({R:'horas cerradas, a la hora más cercana',C:'solo horas completas',E:'minutos exactos'}[CFG.mtm||'R'])+').</div><div class="note">Esa semana llevas '+hh(w.tot)+' de '+hh(w.meta)+'. Lo que pasa de la meta cuenta como extra.</div>'}
+ $('kv').innerHTML='<b>Cálculo del día</b><div class="row"><span>Horas ordinarias</span><span>'+hh(x.wk)+'</span></div><div class="row"><span>Horas extras</span><span>'+hh(x.ex)+'</span></div>'+(h||'')+(dv?'<div class="row tot"><span>Valor total del día</span><span>'+cop(dv)+'</span></div>':'')+(ov?'<div class="note" style="color:#b00020">⚠ Hay turnos que se cruzan en el tiempo. Revisa las horas.</div>':'')+'<div class="note">Tiempo que se cuenta: <b>'+(x.lbl||'—')+'</b> ('+({R:'horas cerradas, a la hora más cercana',C:'solo horas completas',E:'minutos exactos'}[CFG.mtm||'R'])+').</div><div class="note">Esa semana llevas '+hh(w.res.reduce((q,o)=>q+o.wk,0))+' ordinarias de '+hh(w.meta)+'. Lo que pase de la jornada del turno o de la meta cuenta como extra.</div>'}
 function openK(i){ksel=key(Y,M,i);const r=data[ksel]||{};kt=r.s||'';
  $('kdt').textContent=i+' de '+new Date(Y,M,1).toLocaleDateString('es',{month:'long'});
  $('kl').innerHTML=(r.mk||[]).map(kRow).join('');kBind();$('kf').checked=festEff(pd(ksel));$('kax').value=r.ax||'';kTypes();kprev();$('kd').showModal()}
@@ -336,9 +337,9 @@ $('bkr').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileRe
 function nm(ms,isS){const m=CFG.mtm||'R',d=new Date(ms);if(m==='E')return Math.round(ms/60000)*60000;
  const h=d.getHours(),mi=d.getMinutes()+d.getSeconds()/60+d.getMilliseconds()/6e4,at=k=>new Date(d.getFullYear(),d.getMonth(),d.getDate(),h+k,0,0,0).getTime();
  if(m==='C')return isS&&mi>0?at(1):at(0);return mi>=30?at(1):at(0)}
-$('gear').onclick=()=>{$('sal').value=CFG.sal||'';$('aux').value=CFG.aux||'';$('dsc').value=CFG.dsc||'';$('auxq').value=CFG.auxq||'2';$('auxm').value=CFG.auxm||'D';$('auxd').value=CFG.auxd||'TL';$('xc').value=CFG.xc||'#b39dfa';$('wm').value=CFG.wm||42;$('mtm').value=CFG.mtm||'R';$('ws').value=CFG.ws===0?'0':'1';$('hrs').value=CFG.hrs;$('tms').innerHTML=['M','T','N'].map(id=>{const s=SH.find(x=>x.id===id);return '<div class="tr"><b>'+s.l+'</b><input type="time" data-id="'+id+'" data-i="0" value="'+CFG.t[id][0]+'"><input type="time" data-id="'+id+'" data-i="1" value="'+CFG.t[id][1]+'"></div>'}).join('');$('cfgd').showModal()};
+$('gear').onclick=()=>{$('sal').value=CFG.sal||'';$('aux').value=CFG.aux||'';$('dsc').value=CFG.dsc||'';$('auxq').value=CFG.auxq||'2';$('auxm').value=CFG.auxm||'D';$('auxd').value=CFG.auxd||'TL';$('xc').value=CFG.xc||'#b39dfa';$('wm').value=CFG.wm||42;$('dh').value=CFG.dh===undefined?8:CFG.dh;$('mtm').value=CFG.mtm||'R';$('ws').value=CFG.ws===0?'0':'1';$('hrs').value=CFG.hrs;$('tms').innerHTML=['M','T','N'].map(id=>{const s=SH.find(x=>x.id===id);return '<div class="tr"><b>'+s.l+'</b><input type="time" data-id="'+id+'" data-i="0" value="'+CFG.t[id][0]+'"><input type="time" data-id="'+id+'" data-i="1" value="'+CFG.t[id][1]+'"></div>'}).join('');$('cfgd').showModal()};
 $('cc').onclick=()=>$('cfgd').close();
-$('cs').onclick=()=>{CFG.sal=parseFloat($('sal').value)||0;CFG.hrs=parseFloat($('hrs').value)||210;CFG.aux=parseFloat($('aux').value)||0;CFG.dsc=parseFloat($('dsc').value)||0;CFG.auxq=$('auxq').value;CFG.auxm=$('auxm').value;CFG.auxd=$('auxd').value;CFG.xc=$('xc').value;CFG.wm=parseFloat($('wm').value)||42;CFG.mtm=$('mtm').value;CFG.ws=+$('ws').value;for(const q in WKC)delete WKC[q];document.querySelectorAll('#tms input').forEach(e=>{if(e.value)CFG.t[e.dataset.id][+e.dataset.i]=e.value});try{localStorage.setItem('turnos-cfg',JSON.stringify(CFG))}catch(e){}$('cfgd').close();render()};
+$('cs').onclick=()=>{CFG.sal=parseFloat($('sal').value)||0;CFG.hrs=parseFloat($('hrs').value)||210;CFG.aux=parseFloat($('aux').value)||0;CFG.dsc=parseFloat($('dsc').value)||0;CFG.auxq=$('auxq').value;CFG.auxm=$('auxm').value;CFG.auxd=$('auxd').value;CFG.xc=$('xc').value;CFG.wm=parseFloat($('wm').value)||42;CFG.dh=parseFloat($('dh').value);if(isNaN(CFG.dh))CFG.dh=8;CFG.mtm=$('mtm').value;CFG.ws=+$('ws').value;for(const q in WKC)delete WKC[q];document.querySelectorAll('#tms input').forEach(e=>{if(e.value)CFG.t[e.dataset.id][+e.dataset.i]=e.value});try{localStorage.setItem('turnos-cfg',JSON.stringify(CFG))}catch(e){}$('cfgd').close();render()};
 function brushes(){$('brushes').innerHTML='';SH.forEach(s=>{if(s.id==='D')return;const b=document.createElement('button');b.textContent=s.n;b.style.background=s.c;if(s.id===brush)b.className='on';b.onclick=()=>{brush=s.id;render()};$('brushes').appendChild(b)});const m=document.createElement('button');m.textContent='＋ Mis horarios';m.style.cssText='border-style:dashed;color:var(--fg)';m.onclick=openH;$('brushes').appendChild(m)}
 function render(){
  $('mP').className=mode==='P'?'on':'';$('mE').className=mode==='E'?'on':'';
