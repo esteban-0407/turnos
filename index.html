@@ -20,7 +20,7 @@ button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--
 .modes .on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .dow,.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
 .dow div{text-align:center;font-size:12px;color:var(--mut);padding:2px 0}
-.dialog-x{}dialog{max-height:90vh}dialog select{font:inherit;width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);margin:4px 0}.day{overflow:hidden}.modes button:disabled{opacity:.4}#kb1:not(:disabled){background:#2e9e5b;color:#fff;border-color:#2e9e5b}#kb2:not(:disabled){background:#d9534f;color:#fff;border-color:#d9534f}.qb .on{background:var(--acc);color:#fff;border-color:var(--acc)}.hp{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:3px 4px}.hb{padding:2px 4px 3px;display:flex;flex-direction:column;align-items:center;gap:1px}.cl{display:grid;grid-template-columns:1fr 1fr;gap:6px}.cl label{font-size:12px}details.mes{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:var(--card)}details.mes summary{padding:10px;font-weight:700;cursor:pointer;text-transform:capitalize}.cut{padding:8px 10px;border-top:1px solid var(--line)}.cut .cx{margin-top:4px;font-size:12px}.mk{font-size:11px;margin-right:2px}.g4,.g3{display:grid;gap:4px;font-size:12.5px;padding:4px 0;border-bottom:1px solid var(--line);align-items:center}.g4{grid-template-columns:1.7fr .8fr .9fr 1fr}.g3{grid-template-columns:1.5fr 1fr 1fr}.g4 span+span,.g3 span+span{text-align:right}.day .v{font-size:11px;text-align:center;font-weight:700;color:#0b4f4a}.day{min-height:74px;border-radius:8px;padding:3px 4px;background:#fff;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;color:#1b1f23;cursor:pointer;user-select:none}
+.dialog-x{}dialog{max-height:90vh}dialog select{font:inherit;width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);margin:4px 0}.day{overflow:hidden}.modes button:disabled{opacity:.4}#kb1:not(:disabled){background:#2e9e5b;color:#fff;border-color:#2e9e5b}#kb2:not(:disabled){background:#d9534f;color:#fff;border-color:#d9534f}.qb .on{background:var(--acc);color:#fff;border-color:var(--acc)}.hp{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:3px 4px}.hb{padding:2px 4px 3px;display:flex;flex-direction:column;align-items:center;gap:1px}.cl{display:grid;grid-template-columns:1fr 1fr;gap:6px}.cl label{font-size:12px}details.mes{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:var(--card)}details.mes summary{padding:10px;font-weight:700;cursor:pointer;text-transform:capitalize}.cut{padding:8px 10px;border-top:1px solid var(--line)}.cut .cx{margin-top:4px;font-size:12px}.mh{font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:var(--mut);margin:12px 0 4px}.mi{display:block;width:100%;text-align:left;margin:4px 0;padding:10px 12px;font-weight:600}.mi small{display:block;color:var(--mut);font-size:12px;font-weight:400}.mk{font-size:11px;margin-right:2px}.g4,.g3{display:grid;gap:4px;font-size:12.5px;padding:4px 0;border-bottom:1px solid var(--line);align-items:center}.g4{grid-template-columns:1.7fr .8fr .9fr 1fr}.g3{grid-template-columns:1.5fr 1fr 1fr}.g4 span+span,.g3 span+span{text-align:right}.day .v{font-size:11px;text-align:center;font-weight:700;color:#0b4f4a}.day{min-height:74px;border-radius:8px;padding:3px 4px;background:#fff;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;color:#1b1f23;cursor:pointer;user-select:none}
 .day.empty{visibility:hidden}
 .day .n{font-size:17px;font-weight:800;text-align:right;color:#000;line-height:1.1}.day.dom .n{color:#b00020}
 .day .t{text-align:center;font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden}.hr{border-bottom:1px solid var(--line);padding:6px 0}.tr2{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:center}
@@ -39,7 +39,7 @@ dialog input{font:inherit;width:100%;padding:8px;border-radius:8px;border:1px so
 .qa{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
 .act{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}
 .tr{display:grid;grid-template-columns:64px 1fr 1fr;gap:6px;align-items:center;margin:4px 0}.chk{display:flex;align-items:center;margin:6px 0}dialog input[type=checkbox]{width:auto;margin:0 8px 0 0}.qb{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.note{font-size:12px;color:var(--mut);margin-top:8px}.tot{border-top:1px solid var(--line);margin-top:6px;padding-top:6px;font-weight:700}</style></head><body>
-<div class="top"><button id="prev">‹</button><h1 id="title"></h1><button id="next">›</button><button id="rep">📊</button><button id="gear">⚙️</button></div>
+<div class="top"><button id="prev">‹</button><h1 id="title"></h1><button id="next">›</button><button id="mnb">☰ Menú</button><button id="rep" style="display:none">📊</button><button id="gear" style="display:none">⚙️</button></div>
 <div id="err" style="display:none;background:#fde2e2;color:#7a1212;padding:8px;border-radius:8px;margin:6px 0;font-size:13px"></div>
 <div class="modes" id="mdo"><button id="mdT" class="on">📅 Tradicional</button><button id="mdK">⏱ Marcado</button></div>
 <div class="modes" id="mrow"><button id="mP" class="on">🎨 Pintar turnos</button><button id="mE">⏱ Horas extras</button></div>
@@ -52,7 +52,7 @@ dialog input{font:inherit;width:100%;padding:8px;border-radius:8px;border:1px so
 <div class="grid" id="grid"></div>
 <div class="sum"><h2>Resumen del mes</h2><div id="prx"></div>
 <div class="row"><span>Horas extras</span><span class="big" id="ot">0</span></div>
-<div id="pay"></div><div id="cnt"></div><div id="qn"></div><button id="pb" style="margin-top:8px;width:100%">📅 Fechas de corte y pago de extras</button><button id="prb" style="margin-top:8px;width:100%">🎁 Primas y prestaciones (promedios)</button></div>
+<div id="pay"></div><div id="cnt"></div><div id="qn"></div><button id="pb" style="display:none">📅 Fechas de corte y pago de extras</button><button id="prb" style="display:none">🎁 Primas y prestaciones (promedios)</button></div>
 <dialog id="dlg"><div id="dt" style="font-weight:700"></div>
 <div style="margin-top:6px;font-size:13px;color:var(--mut)">Turno del día</div><div class="qa" id="ds"></div>
 <label>Horas extras · bloque 1<input id="oh" type="number" min="0" step="0.5" inputmode="decimal"></label>
@@ -90,22 +90,45 @@ dialog input{font:inherit;width:100%;padding:8px;border-radius:8px;border:1px so
 <div class="qb"><button id="rw">Esta semana</button><button id="rl">Semana pasada</button><button id="rm">Mes mostrado</button></div>
 <div id="rs" class="sum" style="margin:6px 0;padding:8px"></div>
 <div class="act"><button id="rc">Cerrar</button><button id="rd" style="background:var(--acc);color:#fff">⬇ Descargar Excel</button></div></dialog>
-<dialog id="cfgd"><div style="font-weight:700">Ajustes de pago</div>
+<dialog id="mnu" style="width:min(94vw,420px)"><div style="font-weight:700;font-size:18px">☰ Menú</div>
+<div class="mh">Reportes</div>
+<button class="mi" id="m1">📊 Reporte en Excel<small>Horas, recargos y valores entre dos fechas</small></button>
+<button class="mi" id="m2">🎁 Primas y prestaciones<small>Promedios y valor estimado por semestre</small></button>
+<div class="mh">Configuración</div>
+<button class="mi" id="m3">💰 Salario y descuentos<small>Salario, horas al mes y descuentos de ley</small></button>
+<button class="mi" id="m4">🚌 Auxilio de transporte<small>Valor, días que cuentan y cuándo se paga</small></button>
+<button class="mi" id="m5">📅 Fechas de corte y pago<small>Cierres de novedades y pagos, por mes</small></button>
+<button class="mi" id="m6">⏱ Modo marcado<small>Jornada, meta semanal y tiempo contado</small></button>
+<button class="mi" id="m7">🎨 Turnos, horarios y colores<small>Horario de cada turno y color de las extras</small></button>
+<button class="mi" id="m8">💾 Copia de seguridad<small>Descargar o restaurar tus datos</small></button>
+<div class="act"><button id="mx">Cerrar</button></div></dialog>
+<dialog id="cfgd"><div id="cfgt" style="font-weight:700">Ajustes</div>
+<div class="sec" data-s="pago">
 <label>Salario mensual (COP)<input id="sal" type="number" min="0" inputmode="numeric"></label>
 <label>Horas al mes (42 h/sem = 210 · 44 h/sem = 220)<input id="hrs" type="number" min="1" inputmode="numeric"></label>
+<label>Descuentos de ley % (opcional; salud + pensión = 8)<input id="dsc" type="number" min="0" step="0.5" inputmode="decimal"></label>
+</div>
+<div class="sec" data-s="aux">
 <label>Auxilio de transporte mensual (vacío = valor legal de 2026, $249.095, si ganas hasta 2 mínimos)<input id="aux" type="number" min="0" inputmode="numeric"></label>
 <label>El auxilio se calcula<select id="auxm"><option value="D">Según los días (valor ÷ 30 por día)</option><option value="M">Mes completo</option></select></label>
 <label>Días que cuentan para el auxilio<select id="auxd"><option value="TL">Trabajados y libres</option><option value="T">Solo trabajados</option><option value="TLV">Trabajados, libres y vacaciones</option></select></label>
 <label>Subsidio de transporte: se consigna en<select id="auxq"><option value="2">la 2.ª quincena (mes completo)</option><option value="1">la 1.ª quincena (mes completo)</option><option value="0">las dos quincenas (mitad en cada una)</option></select></label>
-<label>Descuentos de ley % (opcional; salud + pensión = 8)<input id="dsc" type="number" min="0" step="0.5" inputmode="decimal"></label>
+</div>
+<div class="sec" data-s="marcado">
 <label>Tiempo en modo marcado<select id="mtm"><option value="R">Horas cerradas (redondear a la hora más cercana)</option><option value="C">Solo horas completas (sin los minutos sueltos)</option><option value="E">Minutos exactos</option></select></label>
 <label>Horas ordinarias por turno en modo marcado (0 = sin límite diario)<input id="dh" type="number" min="0" step="0.5" inputmode="decimal"></label>
 <label>Meta semanal en modo marcado (horas)<input id="wm" type="number" min="1" inputmode="numeric"></label>
 <label>La semana empieza el<select id="ws"><option value="1">Lunes</option><option value="0">Domingo</option></select></label>
+</div>
+<div class="sec" data-s="turnos">
 <label>Color de las extras<input id="xc" type="color" style="height:40px;padding:2px"></label>
 <div style="font-weight:600;margin-top:6px">Horario de cada turno</div><div id="tms"></div>
+<button id="mh" style="margin:8px 0;width:100%">＋ Mis horarios (turnos personalizados)</button>
+</div>
+<div class="sec" data-s="copia">
 <div style="font-weight:600;margin-top:8px">Copia de seguridad</div><div class="note" style="margin:2px 0 6px">Tus datos viven solo en este teléfono. Descarga una copia de vez en cuando.</div>
 <div class="qb"><button id="bkd">💾 Descargar copia</button><label style="display:inline-block;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card)">📂 Restaurar copia<input id="bkr" type="file" accept=".json,application/json" style="display:none"></label></div>
+</div>
 <div class="act"><button id="cc">Cancelar</button><button id="cs" style="background:var(--acc);color:#fff">Guardar</button></div></dialog>
 <script>
 const SH=[{id:'M',l:'M',n:'Mañana',c:'#fff59a'},{id:'T',l:'T',n:'Tarde',c:'#ffcf8a'},{id:'N',l:'N',n:'Noche',c:'#7ecdc8'},{id:'D',l:'6 a 6',n:'Día 6 a 6',c:'#cfe3a8'},{id:'L',l:'Libre',n:'Libre',c:'#c8e8cf'},{id:'V',l:'Vac.',n:'Vacaciones',c:'#f6937a'},{id:'F',l:'',n:'★ Festivo',c:'#ffd6e7'},{id:'X',l:'',n:'Borrar',c:'#e6e6e6'}];
@@ -370,6 +393,13 @@ $('bkr').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileRe
 function nm(ms,isS){const m=CFG.mtm||'R',d=new Date(ms);if(m==='E')return Math.round(ms/60000)*60000;
  const h=d.getHours(),mi=d.getMinutes()+d.getSeconds()/60+d.getMilliseconds()/6e4,at=k=>new Date(d.getFullYear(),d.getMonth(),d.getDate(),h+k,0,0,0).getTime();
  if(m==='C')return isS&&mi>0?at(1):at(0);return mi>=30?at(1):at(0)}
+const CT={pago:'Salario y descuentos',aux:'Auxilio de transporte',marcado:'Modo marcado',turnos:'Turnos, horarios y colores',copia:'Copia de seguridad'};
+function openCfg(sec){$('gear').onclick();document.querySelectorAll('#cfgd .sec').forEach(e=>{e.style.display=e.dataset.s===sec?'block':'none'});$('cfgt').textContent=CT[sec]}
+const goM=f=>()=>{$('mnu').close();f()};
+$('mnb').onclick=()=>$('mnu').showModal();$('mx').onclick=()=>$('mnu').close();
+$('m1').onclick=goM(()=>$('rep').onclick());$('m2').onclick=goM(()=>openPr());$('m3').onclick=goM(()=>openCfg('pago'));$('m4').onclick=goM(()=>openCfg('aux'));
+$('m5').onclick=goM(()=>openP());$('m6').onclick=goM(()=>openCfg('marcado'));$('m7').onclick=goM(()=>openCfg('turnos'));$('m8').onclick=goM(()=>openCfg('copia'));
+$('mh').onclick=()=>{$('cfgd').close();openH()};
 $('gear').onclick=()=>{$('sal').value=CFG.sal||'';$('aux').value=CFG.aux||'';$('dsc').value=CFG.dsc||'';$('auxq').value=CFG.auxq||'2';$('auxm').value=CFG.auxm||'D';$('auxd').value=CFG.auxd||'TL';$('xc').value=CFG.xc||'#b39dfa';$('wm').value=CFG.wm||42;$('dh').value=CFG.dh===undefined?8:CFG.dh;$('mtm').value=CFG.mtm||'R';$('ws').value=CFG.ws===0?'0':'1';$('hrs').value=CFG.hrs;$('tms').innerHTML=['M','T','N'].map(id=>{const s=SH.find(x=>x.id===id);return '<div class="tr"><b>'+s.l+'</b><input type="time" data-id="'+id+'" data-i="0" value="'+CFG.t[id][0]+'"><input type="time" data-id="'+id+'" data-i="1" value="'+CFG.t[id][1]+'"></div>'}).join('');$('cfgd').showModal()};
 $('cc').onclick=()=>$('cfgd').close();
 $('cs').onclick=()=>{CFG.sal=parseFloat($('sal').value)||0;CFG.hrs=parseFloat($('hrs').value)||210;CFG.aux=parseFloat($('aux').value)||0;CFG.dsc=parseFloat($('dsc').value)||0;CFG.auxq=$('auxq').value;CFG.auxm=$('auxm').value;CFG.auxd=$('auxd').value;CFG.xc=$('xc').value;CFG.wm=parseFloat($('wm').value)||42;CFG.dh=parseFloat($('dh').value);if(isNaN(CFG.dh))CFG.dh=8;CFG.mtm=$('mtm').value;CFG.ws=+$('ws').value;for(const q in WKC)delete WKC[q];document.querySelectorAll('#tms input').forEach(e=>{if(e.value)CFG.t[e.dataset.id][+e.dataset.i]=e.value});try{localStorage.setItem('turnos-cfg',JSON.stringify(CFG))}catch(e){}$('cfgd').close();render()};
