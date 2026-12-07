@@ -143,7 +143,7 @@ details.mes summary{padding:12px;font-weight:800;cursor:pointer;text-transform:c
 <dialog id="perd" style="width:min(96vw,460px)"><div style="font-weight:700">Fechas de corte y pago</div>
 <div class="note" style="margin-top:2px">Cada corte cubre desde el cierre anterior hasta su fecha de cierre, y se paga en la fecha de pago que pongas. Los cortes se agrupan por mes.</div>
 <label style="font-size:13px">Días sin corte definido: se pagan<select id="plag"><option value="1">en la quincena siguiente</option><option value="0">en la misma quincena</option></select></label>
-<div class="qb"><button id="abtn">＋ Agregar corte</button><button id="pcal">📥 Calendario Grupo Lux 2026</button></div>
+<div class="qb"><button id="abtn">＋ Agregar corte</button></div>
 <div id="padd" class="sum" style="display:none;margin:6px 0;padding:8px"><div style="font-weight:600">Nuevo corte</div><div class="cl"><label>📌 Fecha de cierre<input type="date" id="ac"></label><label>💵 Fecha de pago<input type="date" id="ap"></label></div><div id="ai" class="note"></div><div class="act"><button id="ax">Cancelar</button><button id="ay" style="background:var(--acc);color:#fff">Agregar</button></div></div>
 <div id="pl"></div>
 <div class="act"><button id="pc">Cancelar</button><button id="ps" style="background:var(--acc);color:#fff">Guardar</button></div></dialog>
@@ -344,7 +344,6 @@ $('abtn').onclick=()=>{const last=PL.length?PL[PL.length-1].c:null,t=new Date(),
 $('ac').onchange=()=>{if(!apT&&$('ac').value)$('ap').value=suggestPay($('ac').value);addInfo()};$('ap').onchange=()=>{apT=true;addInfo()};
 $('ax').onclick=()=>{$('padd').style.display='none'};
 $('ay').onclick=()=>{const c=$('ac').value,pg=$('ap').value;if(!c||!pg||pg<c){addInfo();return}if(PL.some(p=>p.c===c)){$('ai').textContent='Ya existe un corte con esa fecha de cierre.';return}PL.push({c,pg});POPEN[c.slice(0,7)]=true;$('padd').style.display='none';renderPL()};
-$('pcal').onclick=()=>{PL=calPer().map(p=>({c:p.c,pg:p.pg||suggestPay(p.c)}));POPEN={};renderPL()};
 $('ps').onclick=()=>{const seen={},A=PL.filter(p=>p.c&&p.pg&&p.pg>=p.c&&!seen[p.c]&&(seen[p.c]=1)).sort((a,b)=>a.c<b.c?-1:1),ff=CFG.per&&CFG.per[0]?CFG.per[0].f:null;
  CFG.per=A.map((p,k)=>({f:k?addD(A[k-1].c,1):(ff&&ff<p.c&&ff>=addD(p.c,-28)?ff:addD(p.c,-13)),t:p.c,c:p.c,pg:p.pg,q:pq(p.pg)}));CFG.lag=+$('plag').value;try{localStorage.setItem('turnos-cfg',JSON.stringify(CFG))}catch(e){}$('perd').close();render()};
 $('pc').onclick=()=>$('perd').close();$('pb').onclick=openP;
