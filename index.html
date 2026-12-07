@@ -181,7 +181,7 @@ details.mes summary{padding:12px;font-weight:800;cursor:pointer;text-transform:c
 <label>Tiempo en modo marcado<select id="mtm"><option value="R">Horas cerradas (redondear a la hora más cercana)</option><option value="C">Solo horas completas (sin los minutos sueltos)</option><option value="E">Minutos exactos</option></select></label>
 <label>Horas ordinarias por turno en modo marcado (0 = sin límite diario)<input id="dh" type="number" min="0" step="0.5" inputmode="decimal"></label>
 <label>Meta semanal en modo marcado (horas)<input id="wm" type="number" min="1" inputmode="numeric"></label>
-<label>La semana empieza el<select id="ws"><option value="1">Lunes</option><option value="0">Domingo</option></select></label>
+<label>La semana empieza el (domingo si tu turno de noche arranca ese día)<select id="ws"><option value="1">Lunes</option><option value="0">Domingo</option></select></label>
 </div>
 <div class="sec" data-s="turnos">
 <label>Color de las extras<input id="xc" type="color" style="height:40px;padding:2px"></label>
@@ -203,6 +203,7 @@ const $=id=>document.getElementById(id);
 const key=(y,m,dd)=>y+'-'+String(m+1).padStart(2,'0')+'-'+String(dd).padStart(2,'0');
 const CFG=(()=>{try{return JSON.parse(localStorage.getItem('turnos-cfg'))}catch(e){return null}})()||{sal:0,hrs:210,t:{M:['06:00','14:00'],T:['14:00','22:00'],N:['22:00','06:00'],D:['06:00','18:00']}};
 CFG.t=Object.assign({M:['06:00','14:00'],T:['14:00','22:00'],N:['22:00','06:00'],D:['06:00','18:00']},CFG.t||{});
+if(CFG.wsv!==2){CFG.ws=0;CFG.wsv=2;try{localStorage.setItem('turnos-cfg',JSON.stringify(CFG))}catch(e){}}
 const mins=x=>{const p=x.split(':');return +p[0]*60+ +p[1]};
 const P={rn:.35,rd:.9,rdn:1.25,ed:1.25,en:1.75,edd:2.15,edn:2.65};
 const LB={rn:'Recargo nocturno (+35%)',rd:'Dominical/festivo diurno (+90%)',rdn:'Dominical/festivo nocturno (+125%)',ed:'Extra diurna (+25%)',en:'Extra nocturna (+75%)',edd:'Extra diurna dom/fest (+115%)',edn:'Extra nocturna dom/fest (+165%)'};
@@ -392,7 +393,7 @@ function qn(vr,ve,q,dm,dq){const AX=auxMonthly(),m=CFG.auxq||'2',dly=AX/30;let a
 const ft=ms=>{const d=new Date(ms),m=d.getMinutes();return d.getHours()+(m?':'+String(m).padStart(2,'0'):'')},p2=n=>String(n).padStart(2,'0'),toL=ms=>{const d=new Date(ms);return iso(d)+'T'+p2(d.getHours())+':'+p2(d.getMinutes())};
 const hh=m=>{m=Math.max(0,Math.round(m));const h=Math.floor(m/60),n=m%60;return h+' h'+(n?' '+n+' min':'')},mesC=d=>d.toLocaleDateString('es',{month:'short'}),ftl=ms=>{const d=new Date(ms),t=new Date();return (iso(d)===iso(t)?'':d.getDate()+' '+mesC(d)+', ')+d.toLocaleTimeString('es',{hour:'numeric',minute:'2-digit'})};
 const mkShift=r=>{if(!(r.mk&&r.mk.length))return null;const h=new Date(r.mk[0][0]).getHours();return h>=4&&h<12?'M':h>=12&&h<19?'T':'N'};
-const WKC={},wkMeta=()=>(CFG.wm>0?CFG.wm:42)*60,wkSt=()=>CFG.ws===0?0:1;
+const WKC={},wkMeta=()=>(CFG.wm>0?CFG.wm:42)*60,wkSt=()=>CFG.ws===1?1:0;
 function wkInfo(dt){const st=wkSt(),d0=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()-((dt.getDay()-st+7)%7)),days=[],iv=[];let sig=st+'|'+wkMeta()+'|'+(CFG.mtm||'R')+'|'+(CFG.dh===undefined?8:CFG.dh);
  for(let i=0;i<8;i++){const k=iso(new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+i)),r=data[k]||{};days.push(k);if(i<7&&r.mk)r.mk.forEach(p=>iv.push({s:p[0],e:p[1],i}));sig+='|'+(r.f||'')+(i<7&&r.mk?JSON.stringify(r.mk):'')}
  const hit=WKC[days[0]];if(hit&&hit.sig===sig)return hit;
@@ -467,7 +468,7 @@ $('mh').onclick=()=>{$('cfgd').close();openH()};
 function hero(ot){const n=new Date(Y,M+1,0).getDate();let tot=0;for(let i=1;i<=n;i++){const x=dayAgg(new Date(Y,M,i));tot+=vv(x.A,RLg)+vv(x.A,ELg)}
  const td=iso(new Date()),np=CAL.pagos.filter(x=>x>=td).sort()[0],mn=new Date(Y,M,1).toLocaleDateString('es',{month:'long'});
  $('hero').innerHTML=CFG.sal>0?'<div><span>Extras y recargos del mes</span><b>'+cop(tot)+'</b></div><div class="hr2"><span class="pill">'+(Math.round(ot*10)/10)+' h extras</span>'+(np?'<span>Pago · '+dcx(np)+'</span>':'')+'</div>':'<div><span>Configura tu salario para ver cuánto sumas</span><b>☰ Menú</b></div>'}
-$('gear').onclick=()=>{$('sal').value=CFG.sal||'';$('aux').value=CFG.aux||'';$('dsc').value=CFG.dsc||'';$('auxq').value=CFG.auxq||'2';$('auxm').value=CFG.auxm||'D';$('auxd').value=CFG.auxd||'TL';$('xc').value=CFG.xc||'#b39dfa';$('wm').value=CFG.wm||42;$('dh').value=CFG.dh===undefined?8:CFG.dh;$('mtm').value=CFG.mtm||'R';$('ws').value=CFG.ws===0?'0':'1';$('hrs').value=CFG.hrs;$('tms').innerHTML=['M','T','N'].map(id=>{const s=SH.find(x=>x.id===id);return '<div class="tr"><b>'+s.l+'</b><input type="time" data-id="'+id+'" data-i="0" value="'+CFG.t[id][0]+'"><input type="time" data-id="'+id+'" data-i="1" value="'+CFG.t[id][1]+'"></div>'}).join('');$('cfgd').showModal()};
+$('gear').onclick=()=>{$('sal').value=CFG.sal||'';$('aux').value=CFG.aux||'';$('dsc').value=CFG.dsc||'';$('auxq').value=CFG.auxq||'2';$('auxm').value=CFG.auxm||'D';$('auxd').value=CFG.auxd||'TL';$('xc').value=CFG.xc||'#b39dfa';$('wm').value=CFG.wm||42;$('dh').value=CFG.dh===undefined?8:CFG.dh;$('mtm').value=CFG.mtm||'R';$('ws').value=CFG.ws===1?'1':'0';$('hrs').value=CFG.hrs;$('tms').innerHTML=['M','T','N'].map(id=>{const s=SH.find(x=>x.id===id);return '<div class="tr"><b>'+s.l+'</b><input type="time" data-id="'+id+'" data-i="0" value="'+CFG.t[id][0]+'"><input type="time" data-id="'+id+'" data-i="1" value="'+CFG.t[id][1]+'"></div>'}).join('');$('cfgd').showModal()};
 $('cc').onclick=()=>$('cfgd').close();
 $('cs').onclick=()=>{CFG.sal=parseFloat($('sal').value)||0;CFG.hrs=parseFloat($('hrs').value)||210;CFG.aux=parseFloat($('aux').value)||0;CFG.dsc=parseFloat($('dsc').value)||0;CFG.auxq=$('auxq').value;CFG.auxm=$('auxm').value;CFG.auxd=$('auxd').value;CFG.xc=$('xc').value;CFG.wm=parseFloat($('wm').value)||42;CFG.dh=parseFloat($('dh').value);if(isNaN(CFG.dh))CFG.dh=8;CFG.mtm=$('mtm').value;CFG.ws=+$('ws').value;for(const q in WKC)delete WKC[q];document.querySelectorAll('#tms input').forEach(e=>{if(e.value)CFG.t[e.dataset.id][+e.dataset.i]=e.value});try{localStorage.setItem('turnos-cfg',JSON.stringify(CFG))}catch(e){}$('cfgd').close();render()};
 function brushes(){$('brushes').innerHTML='';SH.forEach(s=>{if(s.id==='D')return;const b=document.createElement('button');b.textContent=s.n;b.style.background=s.c;b.style.color=s.tc||'#1b1f23';if(s.id===brush)b.className='on';b.onclick=()=>{brush=s.id;render()};$('brushes').appendChild(b)});const m=document.createElement('button');m.textContent='＋ Mis horarios';m.style.cssText='border-style:dashed;border-color:var(--mut);background:transparent;color:var(--fg)';m.onclick=openH;$('brushes').appendChild(m)}
