@@ -89,7 +89,7 @@ dialog input[type=color]{padding:3px}
 .cl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .cl label{font-size:12px}
 details.mes{border:1px solid var(--line);border-radius:14px;margin:8px 0;background:var(--bg)}
-details.mes summary{padding:12px;font-weight:800;cursor:pointer;text-transform:capitalize}
+details.mes summary{padding:12px;font-weight:800;cursor:pointer}
 .cut{padding:10px 12px;border-top:1px solid var(--line)}
 .cut .cx{margin-top:6px;font-size:12px}
 .mh{font-size:12px;font-weight:700;color:var(--mut);margin:14px 0 4px}
@@ -99,6 +99,7 @@ details.mes summary{padding:12px;font-weight:800;cursor:pointer;text-transform:c
 .g4{grid-template-columns:1.7fr .8fr .9fr 1fr}
 .g3{grid-template-columns:1.5fr 1fr 1fr}
 .g4 span+span,.g3 span+span{text-align:right}
+@media(max-width:380px){.top{gap:6px;padding-left:10px;padding-right:10px}.top h1{font-size:17px}.top button{min-width:38px;padding:0 8px}.top #mnb{padding:0 10px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div class="top"><button id="prev">‹</button><h1 id="title"></h1><button id="next">›</button><button id="mnb">☰ Menú</button><button id="rep" style="display:none">📊</button><button id="gear" style="display:none">⚙️</button></div>
@@ -158,18 +159,21 @@ details.mes summary{padding:12px;font-weight:800;cursor:pointer;text-transform:c
 <button class="mi" id="m1">📊 Reporte en Excel<small>Horas, recargos y valores entre dos fechas</small></button>
 <button class="mi" id="m2">🎁 Primas y prestaciones<small>Promedios y valor estimado por semestre</small></button>
 <div class="mh">Configuración</div>
-<button class="mi" id="m3">💰 Salario y descuentos<small>Salario, horas al mes y descuentos de ley</small></button>
+<button class="mi" id="m3">💰 Salario y descuentos<small>Salario, horas al mes, descuentos y festivos</small></button>
 <button class="mi" id="m4">🚌 Auxilio de transporte<small>Valor, días que cuentan y cuándo se paga</small></button>
 <button class="mi" id="m5">📅 Fechas de corte y pago<small>Cierres de novedades y pagos, por mes</small></button>
 <button class="mi" id="m6">⏱ Modo marcado<small>Jornada, meta semanal y tiempo contado</small></button>
 <button class="mi" id="m7">🎨 Turnos, horarios y colores<small>Horario de cada turno y color de las extras</small></button>
 <button class="mi" id="m8">💾 Copia de seguridad<small>Descargar o restaurar tus datos</small></button>
+<div class="note" style="text-align:center"><a href="privacidad.html" target="_blank" rel="noopener" style="color:var(--acc);font-weight:600">Política de privacidad</a></div>
 <div class="act"><button id="mx">Cerrar</button></div></dialog>
 <dialog id="cfgd"><div id="cfgt" style="font-weight:700">Ajustes</div>
 <div class="sec" data-s="pago">
 <label>Salario mensual (COP)<input id="sal" type="number" min="0" inputmode="numeric"></label>
 <label>Horas al mes (42 h/sem = 210 · 44 h/sem = 220)<input id="hrs" type="number" min="1" inputmode="numeric"></label>
 <label>Descuentos de ley % (opcional; salud + pensión = 8)<input id="dsc" type="number" min="0" step="0.5" inputmode="decimal"></label>
+<label>Festivos en turnos de noche<select id="fm"><option value="C">Cada hora según su día del calendario</option><option value="S">El festivo cuenta desde el turno que empieza ese día</option></select></label>
+<div class="note">Con la segunda opción, la madrugada de un festivo que viene de un turno anterior se paga como ordinaria, y el turno que empieza el festivo cuenta completo como festivo. Los domingos siempre cuentan por hora.</div>
 </div>
 <div class="sec" data-s="aux">
 <label>Auxilio de transporte mensual (vacío = valor legal de 2026, $249.095, si ganas hasta 2 mínimos)<input id="aux" type="number" min="0" inputmode="numeric"></label>
@@ -204,6 +208,7 @@ const key=(y,m,dd)=>y+'-'+String(m+1).padStart(2,'0')+'-'+String(dd).padStart(2,
 const CFG=(()=>{try{return JSON.parse(localStorage.getItem('turnos-cfg'))}catch(e){return null}})()||{sal:0,hrs:210,t:{M:['06:00','14:00'],T:['14:00','22:00'],N:['22:00','06:00'],D:['06:00','18:00']}};
 CFG.t=Object.assign({M:['06:00','14:00'],T:['14:00','22:00'],N:['22:00','06:00'],D:['06:00','18:00']},CFG.t||{});
 if(CFG.wsv!==2){CFG.ws=0;CFG.wsv=2;try{localStorage.setItem('turnos-cfg',JSON.stringify(CFG))}catch(e){}}
+{const old=!!(CFG.per&&CFG.per.length)||Object.keys(data).length>0;let ch=0;if(CFG.lag===undefined){CFG.lag=old?1:0;ch=1}if(CFG.auxq===undefined){CFG.auxq=old?'2':'0';ch=1}if(CFG.auxd===undefined){CFG.auxd=old?'TL':'T';ch=1}if(CFG.fm===undefined){CFG.fm=old?'S':'C';ch=1}if(ch)try{localStorage.setItem('turnos-cfg',JSON.stringify(CFG))}catch(e){}}
 const mins=x=>{const p=x.split(':');return +p[0]*60+ +p[1]};
 const P={rn:.35,rd:.9,rdn:1.25,ed:1.25,en:1.75,edd:2.15,edn:2.65};
 const LB={rn:'Recargo nocturno (+35%)',rd:'Dominical/festivo diurno (+90%)',rdn:'Dominical/festivo nocturno (+125%)',ed:'Extra diurna (+25%)',en:'Extra nocturna (+75%)',edd:'Extra diurna dom/fest (+115%)',edn:'Extra nocturna dom/fest (+165%)'};
@@ -223,9 +228,9 @@ $('oh').oninput=prev;$('ohs').oninput=prev;$('oh2').oninput=prev;$('axs').onchan
 const DN=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'],fd=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear(),iso=d=>key(d.getFullYear(),d.getMonth(),d.getDate()),pd=s=>{const p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])};
 function dayAgg(dt){const y=dt.getFullYear(),mo=dt.getMonth(),i=dt.getDate(),r=data[key(y,mo,i)]||{},t=CFG.t[r.s];
  if(r.mk&&r.mk.length)return mkAgg(dt,r);
- const ck=key(y,mo,i),sg=JSON.stringify([r,t,festEff(dt),festEff(new Date(y,mo,i+1)),festEff(new Date(y,mo,i+2))]),hit=DAC[ck];if(hit&&hit.sg===sg)return hit.v;
+ const ck=key(y,mo,i),sg=JSON.stringify([r,t,CFG.fm,festEff(dt),festEff(new Date(y,mo,i+1)),festEff(new Date(y,mo,i+2))]),hit=DAC[ck];if(hit&&hit.sg===sg)return hit.v;
  const A={};let wk=0,end=360;
- const go=(a,dur,ex)=>walk(new Date(y,mo,i,0,a).getTime(),dur,(m,nt,d)=>{const c=ex?(d?(nt?'edn':'edd'):(nt?'en':'ed')):(d?(nt?'rdn':'rd'):(nt?'rn':null));if(c)A[c]=(A[c]||0)+m});
+ const go=(a,dur,ex)=>walk(new Date(y,mo,i,0,a).getTime(),dur,(m,nt,d)=>{const c=ex?(d?(nt?'edn':'edd'):(nt?'en':'ed')):(d?(nt?'rdn':'rd'):(nt?'rn':null));if(c)A[c]=(A[c]||0)+m},new Date(y,mo,i));
  if(t){const a=mins(t[0]),dur=(mins(t[1])-a+1440)%1440||1440;wk=dur;end=a+dur;go(a,dur,0)}
  const x2=r.o2||0,x1=(r.o||0)-x2;if(x1>0)go(r.oh?mins(r.oh):end,Math.round(x1*60),1);if(x2>0)go(r.oh2?mins(r.oh2):end,Math.round(x2*60),1);
  const v={r,A,wk,ex:Math.round((r.o||0)*60),base:wk>0};DAC[ck]={sg,v};return v}
@@ -326,7 +331,8 @@ const qOf=d=>d.getFullYear()+'-'+d.getMonth()+'-'+(d.getDate()<=15?1:2),nextQ=k=
 function payQ(d){const s=iso(d),p=(CFG.per||[]).find(p=>s>=p.f&&s<=p.t);if(p)return p.q;const k=qOf(d);return CFG.lag===0?k:nextQ(k)}
 function payMap(){const R={};Object.keys(data).forEach(k=>{const d=pd(k),x=dayAgg(d),vr=vv(x.A,RLg),ve=vv(x.A,ELg);if(!vr&&!ve)return;const q=payQ(d),o=R[q]||(R[q]={vr:0,ve:0,f:k,t:k});o.vr+=vr;o.ve+=ve;if(k<o.f)o.f=k;if(k>o.t)o.t=k});return R}
 let PL=[],POPEN={},apT=false;
-const MESN=m=>{const a=m.split('-');return new Date(+a[0],+a[1]-1,1).toLocaleDateString('es',{month:'long',year:'numeric'})},pq=pg=>{const a=pg.split('-');return a[0]+'-'+(+a[1]-1)+'-'+(+a[2]<=15?1:2)},dcx=s=>{const d=pd(s);return DN[d.getDay()]+' '+d.getDate()+' '+d.toLocaleDateString('es',{month:'short'})};
+const MESN=m=>{const a=m.split('-'),t=new Date(+a[0],+a[1]-1,1).toLocaleDateString('es',{month:'long'});return t.charAt(0).toUpperCase()+t.slice(1)+' '+a[0]},pq=pg=>{const a=pg.split('-');return a[0]+'-'+(+a[1]-1)+'-'+(+a[2]<=15?1:2)},dcx=s=>{const d=pd(s);return DN[d.getDay()]+' '+d.getDate()+' '+d.toLocaleDateString('es',{month:'short'})};
+if(window.HTMLDialogElement){const f0=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){f0.call(this);if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur()}}
 function guessPg(p){const a=(p.q||'').split('-');if(a.length<3)return null;const y=+a[0],m=+a[1];return iso(+a[2]===1?new Date(y,m,15):new Date(y,m+1,0))}
 function suggestPay(c){const m=pd(addD(c,12));for(let k=0;k<45;k++){const d=new Date(m.getFullYear(),m.getMonth(),m.getDate()+k),last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
  if(d.getDate()===15||d.getDate()===Math.min(30,last)){const r=d.getDay()===6?new Date(d.getFullYear(),d.getMonth(),d.getDate()-1):d.getDay()===0?new Date(d.getFullYear(),d.getMonth(),d.getDate()-2):d;if(r>=m)return iso(r)}}return addD(c,14)}
@@ -371,18 +377,14 @@ function prest(){
  const R=[['Prima de servicios','8,33 % · 30 días/año',a.p,f.p],['Cesantías','8,33 % · 1 mes/año',a.c,f.c],['Intereses de cesantías','12 % anual de las cesantías',a.i,f.i],['Vacaciones','4,17 % · 15 días/año',a.v,f.v]];
  const h2='<div class="g3" style="font-weight:700"><span></span><span>A la fecha ('+dias+' d)</span><span>Semestre (180 d)</span></div>'+R.map(r=>'<div class="g3"><span><b>'+r[0]+'</b><br><small>'+r[1]+'</small></span><span>'+cop(r[2])+'</span><span>'+cop(r[3])+'</span></div>').join('');
  $('pres').innerHTML='<h2 style="font-size:15px;margin:10px 0 4px">Promedio de horas extras y recargos</h2>'+h1+'<div class="note">Promediado sobre '+mes+' mes(es) con datos. Cuenta por la fecha en que se generaron, no por la que te pagan.</div><h2 style="font-size:15px;margin:12px 0 4px">Primas y prestaciones</h2>'+h2+
- '<div class="note">Base de prima y cesantías = salario '+cop(CFG.sal)+' + promedio de recargos y extras '+cop(pv)+(aux?' + auxilio '+cop(aux):'')+' = <b>'+cop(base)+'</b>.<br>Base de vacaciones = salario + promedio del recargo nocturno ordinario ('+cop(pn)+') = <b>'+cop(bvac)+'</b>. No incluye extras, trabajo dominical/festivo ni auxilio.<br>En tu empresa (calendario 2026): prima el 12 de junio y el 15 de diciembre · cesantías e intereses el 5 de febrero. Plazos legales: prima 30 de junio y 20 de diciembre · intereses hasta el 31 de enero · cesantías al fondo hasta el 14 de febrero.<br>Es un estimado informativo, no una liquidación. Por ley las cesantías y vacaciones se promedian sobre el último año; aquí se usa el semestre elegido.</div>'}
+ '<div class="note">Base de prima y cesantías = salario '+cop(CFG.sal)+' + promedio de recargos y extras '+cop(pv)+(aux?' + auxilio '+cop(aux):'')+' = <b>'+cop(base)+'</b>.<br>Base de vacaciones = salario + promedio del recargo nocturno ordinario ('+cop(pn)+') = <b>'+cop(bvac)+'</b>. No incluye extras, trabajo dominical/festivo ni auxilio.<br>Plazos legales: prima hasta el 30 de junio y el 20 de diciembre · intereses al trabajador hasta el 31 de enero · cesantías al fondo hasta el 14 de febrero. Tu empresa puede pagar antes.<br>Es un estimado informativo, no una liquidación. Por ley las cesantías y vacaciones se promedian sobre el último año; aquí se usa el semestre elegido.</div>'}
 $('prb').onclick=openPr;$('prc').onclick=()=>$('prd').close();$('psem').onchange=()=>{$('pmes').value='';$('pdias').value='';prest()};$('pmes').oninput=$('pdias').oninput=prest;
-const CAL={cortes:['2026-01-11','2026-02-01','2026-02-15','2026-03-01','2026-03-15','2026-03-29','2026-04-12','2026-05-03','2026-05-17','2026-05-31','2026-06-14','2026-06-28','2026-07-12','2026-08-02','2026-08-16','2026-08-30','2026-09-13','2026-09-27','2026-10-18','2026-11-01','2026-11-15','2026-11-29','2026-12-13','2026-12-27','2027-01-17','2027-01-31'],
- pagos:['2026-01-15','2026-01-30','2026-02-13','2026-02-27','2026-03-13','2026-03-30','2026-04-15','2026-04-30','2026-05-15','2026-05-29','2026-06-12','2026-06-30','2026-07-15','2026-07-30','2026-08-14','2026-08-28','2026-09-15','2026-09-30','2026-10-15','2026-10-30','2026-11-13','2026-11-30','2026-12-15','2026-12-29','2027-01-15','2027-01-29'],
- prest:{'2026-02-05':'Cesantías e intereses de cesantías','2026-06-12':'Prima de servicios de junio','2026-12-15':'Prima de servicios de diciembre'}};
 const addD=(s,n)=>{const d=pd(s);return iso(new Date(d.getFullYear(),d.getMonth(),d.getDate()+n))};
-function calPer(){return CAL.cortes.map((c,k)=>{const pg=CAL.pagos[k+1]||null,q=pg?pg.slice(0,4)+'-'+(+pg.slice(5,7)-1)+'-'+(+pg.slice(8)<=15?1:2):'2027-1-1';return{f:addD(k?CAL.cortes[k-1]:'2025-12-28',1),t:c,q,c,pg}})}
-if(!CFG.calLoaded&&!(CFG.per&&CFG.per.length)){CFG.per=calPer();CFG.calLoaded=true;try{localStorage.setItem('turnos-cfg',JSON.stringify(CFG))}catch(e){}}
-const mk=k=>CAL.cortes.indexOf(k)>=0?'<span class="mk">📌</span>':CAL.pagos.indexOf(k)>=0?'<span class="mk">💵</span>':'';
-function prox(){const t=new Date(),td=iso(new Date(t.getFullYear(),t.getMonth(),t.getDate())),nx=a=>a.filter(x=>x>=td).sort()[0],c=nx(CAL.cortes),p=nx(CAL.pagos),pr=nx(Object.keys(CAL.prest));
+const cuts=()=>{const c=[],p=[];(CFG.per||[]).forEach(x=>{if(x.c||x.t)c.push(x.c||x.t);if(x.pg)p.push(x.pg)});return{cortes:c,pagos:p}};
+const mk=k=>{const u=cuts();return u.cortes.indexOf(k)>=0?'<span class="mk">📌</span>':u.pagos.indexOf(k)>=0?'<span class="mk">💵</span>':''};
+function prox(){const u=cuts(),t=new Date(),td=iso(new Date(t.getFullYear(),t.getMonth(),t.getDate())),nx=a=>a.filter(x=>x>=td).sort()[0],c=nx(u.cortes),p=nx(u.pagos);
  const lab=s=>{if(!s)return'—';const d=pd(s),n=Math.round((d-pd(td))/864e5);return DN[d.getDay()]+' '+d.getDate()+' '+d.toLocaleDateString('es',{month:'short'})+(n===0?' (hoy)':n===1?' (mañana)':' (en '+n+' días)')};
- $('prx').innerHTML='<div class="note" style="margin:0 0 8px;font-size:13px;color:var(--fg)">📌 Próximo cierre de novedades: <b>'+lab(c)+'</b><br>💵 Próximo pago de nómina: <b>'+lab(p)+'</b>'+(pr?'<br>🎁 '+CAL.prest[pr]+': <b>'+lab(pr)+'</b>':'')+'</div>'}
+ $('prx').innerHTML=(c||p)?'<div class="note" style="margin:0 0 8px;font-size:13px;color:var(--fg)">📌 Próximo cierre de novedades: <b>'+lab(c)+'</b><br>💵 Próximo pago de nómina: <b>'+lab(p)+'</b></div>':'<div class="note" style="margin:0 0 8px">📅 Agrega las fechas de corte y pago de tu empresa en ☰ Menú › Fechas de corte y pago.</div>'}
 const SMMLV=1750905,AUX26=249095,wd=x=>x.wk>0||x.ex>0;
 const ad=x=>x.r.ax==='S'?true:x.r.ax==='N'?false:(wd(x)||(x.r.s==='L'&&(CFG.auxd||'TL')!=='T')||(x.r.s==='V'&&CFG.auxd==='TLV'));
 function auxMonthly(){return CFG.aux>0?CFG.aux:(CFG.sal>0&&CFG.sal<=2*SMMLV?AUX26:0)}
@@ -393,15 +395,15 @@ const ft=ms=>{const d=new Date(ms),m=d.getMinutes();return d.getHours()+(m?':'+S
 const hh=m=>{m=Math.max(0,Math.round(m));const h=Math.floor(m/60),n=m%60;return h+' h'+(n?' '+n+' min':'')},mesC=d=>d.toLocaleDateString('es',{month:'short'}),ftl=ms=>{const d=new Date(ms),t=new Date();return (iso(d)===iso(t)?'':d.getDate()+' '+mesC(d)+', ')+d.toLocaleTimeString('es',{hour:'numeric',minute:'2-digit'})};
 const mkShift=r=>{if(!(r.mk&&r.mk.length))return null;const h=new Date(r.mk[0][0]).getHours();return h>=4&&h<12?'M':h>=12&&h<19?'T':'N'};
 const WKC={},wkMeta=()=>(CFG.wm>0?CFG.wm:42)*60,wkSt=()=>CFG.ws===1?1:0;
-function wkInfo(dt){const st=wkSt(),d0=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()-((dt.getDay()-st+7)%7)),days=[],iv=[];let sig=st+'|'+wkMeta()+'|'+(CFG.mtm||'R')+'|'+(CFG.dh===undefined?8:CFG.dh);
+function wkInfo(dt){const st=wkSt(),d0=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()-((dt.getDay()-st+7)%7)),days=[],iv=[];let sig=st+'|'+wkMeta()+'|'+(CFG.mtm||'R')+'|'+(CFG.dh===undefined?8:CFG.dh)+'|'+(CFG.fm||'C');
  for(let i=0;i<8;i++){const k=iso(new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+i)),r=data[k]||{};days.push(k);if(i<7&&r.mk)r.mk.forEach(p=>iv.push({s:p[0],e:p[1],i}));sig+='|'+(r.f||'')+(i<7&&r.mk?JSON.stringify(r.mk):'')}
  const hit=WKC[days[0]];if(hit&&hit.sig===sig)return hit;
  iv.sort((a,b)=>a.s-b.s);const res=[0,1,2,3,4,5,6].map(()=>({A:{},wk:0,ex:0,lbl:[]})),meta=wkMeta();let cum=0,tot=0;const daily={},lim=(CFG.dh===undefined?8:CFG.dh)>0?(CFG.dh===undefined?8:CFG.dh)*60:1e9;
- iv.forEach(p=>{const o=res[p.i],s0=nm(p.s,1),n=Math.round((nm(p.e,0)-s0)/60000);
+ iv.forEach(p=>{const o=res[p.i],s0=nm(p.s,1),n=Math.round((nm(p.e,0)-s0)/60000),sd0=new Date(s0),sdv=new Date(sd0.getFullYear(),sd0.getMonth(),sd0.getDate());
   walk(s0,n,(m,nt,d)=>{const dl=daily[p.i]||0,cand=Math.max(0,Math.min(m,lim-dl)),om=Math.max(0,Math.min(cand,meta-cum)),em=m-om;
    if(om){const c=d?(nt?'rdn':'rd'):(nt?'rn':null);o.wk+=om;if(c)o.A[c]=(o.A[c]||0)+om}
    if(em){const c=d?(nt?'edn':'edd'):(nt?'en':'ed');o.ex+=em;o.A[c]=(o.A[c]||0)+em}
-   daily[p.i]=dl+cand;cum+=cand;tot+=m});
+   daily[p.i]=dl+cand;cum+=cand;tot+=m},sdv);
   if(n>0)o.lbl.push(ft(s0)+'-'+ft(s0+n*60000))});
  const out={sig,res,tot,cum,d0,meta};WKC[days[0]]=out;return out}
 function mkAgg(dt,r){const w=wkInfo(dt),i=Math.round((new Date(dt.getFullYear(),dt.getMonth(),dt.getDate())-w.d0)/864e5),o=w.res[i]||{A:{},wk:0,ex:0,lbl:[]};return{r,A:o.A,wk:o.wk,ex:o.ex,base:o.wk+o.ex>0,mk:true,lbl:o.lbl.join(' · ')}}
@@ -444,7 +446,7 @@ function holidays(y){if(HOL[y])return HOL[y];const S={},add=d=>{S[iso(d)]=1},mon
 function festAuto(d){return !!holidays(d.getFullYear())[iso(d)]}
 function festEff(d){const r=data[iso(d)];return r&&r.f==='N'?false:(r&&r.f)?true:festAuto(d)}
 function fval(c,d){const a=festAuto(d);return c?(a?undefined:true):(a?'N':undefined)}
-function walk(t,n,cb){while(n>0){const x=new Date(t),h=x.getHours(),mi=x.getMinutes(),b=h<6?(6-h)*60-mi:h<19?(19-h)*60-mi:(24-h)*60-mi,m=Math.min(n,b);cb(m,h>=19||h<6,x.getDay()===0||festEff(x));t+=m*60000;n-=m}}
+function walk(t,n,cb,sd){const byShift=CFG.fm==='S'&&sd,fs=byShift?festEff(sd):false;while(n>0){const x=new Date(t),h=x.getHours(),mi=x.getMinutes(),b=h<6?(6-h)*60-mi:h<19?(19-h)*60-mi:(24-h)*60-mi,m=Math.min(n,b);cb(m,h>=19||h<6,x.getDay()===0||(byShift?fs:festEff(x)));t+=m*60000;n-=m}}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 window.addEventListener('error',e=>{const b=$('err');if(b){b.style.display='block';b.textContent='⚠ Ocurrió un error ('+(e.message||'desconocido')+'). Tus datos siguen guardados. Descarga una copia en ⚙️ y vuelve a abrir la app.'}});
 $('bkd').onclick=()=>{const b=new Blob([JSON.stringify({app:'turnos',v:1,t:Date.now(),data,cfg:CFG})],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='copia-turnos-'+iso(new Date())+'.json';document.body.appendChild(a);a.click();a.remove()};
@@ -465,11 +467,11 @@ $('m1').onclick=goM(()=>$('rep').onclick());$('m2').onclick=goM(()=>openPr());$(
 $('m5').onclick=goM(()=>openP());$('m6').onclick=goM(()=>openCfg('marcado'));$('m7').onclick=goM(()=>openCfg('turnos'));$('m8').onclick=goM(()=>openCfg('copia'));
 $('mh').onclick=()=>{$('cfgd').close();openH()};
 function hero(ot){const n=new Date(Y,M+1,0).getDate();let tot=0;for(let i=1;i<=n;i++){const x=dayAgg(new Date(Y,M,i));tot+=vv(x.A,RLg)+vv(x.A,ELg)}
- const td=iso(new Date()),np=CAL.pagos.filter(x=>x>=td).sort()[0],mn=new Date(Y,M,1).toLocaleDateString('es',{month:'long'});
+ const td=iso(new Date()),np=cuts().pagos.filter(x=>x>=td).sort()[0],mn=new Date(Y,M,1).toLocaleDateString('es',{month:'long'});
  $('hero').innerHTML=CFG.sal>0?'<div><span>Extras y recargos del mes</span><b>'+cop(tot)+'</b></div><div class="hr2"><span class="pill">'+(Math.round(ot*10)/10)+' h extras</span>'+(np?'<span>Pago · '+dcx(np)+'</span>':'')+'</div>':'<div><span>Configura tu salario para ver cuánto sumas</span><b>☰ Menú</b></div>'}
-$('gear').onclick=()=>{$('sal').value=CFG.sal||'';$('aux').value=CFG.aux||'';$('dsc').value=CFG.dsc||'';$('auxq').value=CFG.auxq||'2';$('auxm').value=CFG.auxm||'D';$('auxd').value=CFG.auxd||'TL';$('xc').value=CFG.xc||'#b39dfa';$('wm').value=CFG.wm||42;$('dh').value=CFG.dh===undefined?8:CFG.dh;$('mtm').value=CFG.mtm||'R';$('ws').value=CFG.ws===1?'1':'0';$('hrs').value=CFG.hrs;$('tms').innerHTML=['M','T','N'].map(id=>{const s=SH.find(x=>x.id===id);return '<div class="tr"><b>'+s.l+'</b><input type="time" data-id="'+id+'" data-i="0" value="'+CFG.t[id][0]+'"><input type="time" data-id="'+id+'" data-i="1" value="'+CFG.t[id][1]+'"></div>'}).join('');$('cfgd').showModal()};
+$('gear').onclick=()=>{$('sal').value=CFG.sal||'';$('aux').value=CFG.aux||'';$('dsc').value=CFG.dsc||'';$('auxq').value=CFG.auxq||'2';$('auxm').value=CFG.auxm||'D';$('auxd').value=CFG.auxd||'TL';$('xc').value=CFG.xc||'#b39dfa';$('wm').value=CFG.wm||42;$('dh').value=CFG.dh===undefined?8:CFG.dh;$('fm').value=CFG.fm||'C';$('mtm').value=CFG.mtm||'R';$('ws').value=CFG.ws===1?'1':'0';$('hrs').value=CFG.hrs;$('tms').innerHTML=['M','T','N'].map(id=>{const s=SH.find(x=>x.id===id);return '<div class="tr"><b>'+s.l+'</b><input type="time" data-id="'+id+'" data-i="0" value="'+CFG.t[id][0]+'"><input type="time" data-id="'+id+'" data-i="1" value="'+CFG.t[id][1]+'"></div>'}).join('');$('cfgd').showModal()};
 $('cc').onclick=()=>$('cfgd').close();
-$('cs').onclick=()=>{CFG.sal=parseFloat($('sal').value)||0;CFG.hrs=parseFloat($('hrs').value)||210;CFG.aux=parseFloat($('aux').value)||0;CFG.dsc=parseFloat($('dsc').value)||0;CFG.auxq=$('auxq').value;CFG.auxm=$('auxm').value;CFG.auxd=$('auxd').value;CFG.xc=$('xc').value;CFG.wm=parseFloat($('wm').value)||42;CFG.dh=parseFloat($('dh').value);if(isNaN(CFG.dh))CFG.dh=8;CFG.mtm=$('mtm').value;CFG.ws=+$('ws').value;for(const q in WKC)delete WKC[q];document.querySelectorAll('#tms input').forEach(e=>{if(e.value)CFG.t[e.dataset.id][+e.dataset.i]=e.value});try{localStorage.setItem('turnos-cfg',JSON.stringify(CFG))}catch(e){}$('cfgd').close();render()};
+$('cs').onclick=()=>{CFG.sal=parseFloat($('sal').value)||0;CFG.hrs=parseFloat($('hrs').value)||210;CFG.aux=parseFloat($('aux').value)||0;CFG.dsc=parseFloat($('dsc').value)||0;CFG.auxq=$('auxq').value;CFG.auxm=$('auxm').value;CFG.auxd=$('auxd').value;CFG.xc=$('xc').value;CFG.wm=parseFloat($('wm').value)||42;CFG.dh=parseFloat($('dh').value);if(isNaN(CFG.dh))CFG.dh=8;CFG.fm=$('fm').value;CFG.mtm=$('mtm').value;CFG.ws=+$('ws').value;for(const q in WKC)delete WKC[q];document.querySelectorAll('#tms input').forEach(e=>{if(e.value)CFG.t[e.dataset.id][+e.dataset.i]=e.value});try{localStorage.setItem('turnos-cfg',JSON.stringify(CFG))}catch(e){}$('cfgd').close();render()};
 function brushes(){$('brushes').innerHTML='';SH.forEach(s=>{if(s.id==='D')return;const b=document.createElement('button');b.textContent=s.n;b.style.background=s.c;b.style.color=s.tc||'#1b1f23';if(s.id===brush)b.className='on';b.onclick=()=>{brush=s.id;render()};$('brushes').appendChild(b)});const m=document.createElement('button');m.textContent='＋ Mis horarios';m.style.cssText='border-style:dashed;border-color:var(--mut);background:transparent;color:var(--fg)';m.onclick=openH;$('brushes').appendChild(m)}
 function render(){
  $('mP').className=mode==='P'?'on':'';$('mE').className=mode==='E'?'on':'';
