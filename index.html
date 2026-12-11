@@ -65,7 +65,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .modes button:disabled{opacity:.4}
 #kp .note{color:rgba(255,255,255,.75)}
 #kp #kb3{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35);min-height:34px}
-#ks{font-size:15px;font-weight:600}
+#ks{font-size:15px;font-weight:600}#kxl{color:#fff;font-size:14px;margin:4px 0 8px;font-weight:600}#kxl input{width:20px;height:20px;margin-right:10px}
 #kp.run{box-shadow:0 0 0 2px #22A06B,0 10px 28px rgba(34,160,107,.35)}
 #kp.run #ks::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:#37D67A;margin-right:8px;animation:pulse 1.4s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(55,214,122,.7)}70%{box-shadow:0 0 0 10px rgba(55,214,122,0)}100%{box-shadow:0 0 0 0 rgba(55,214,122,0)}}
@@ -110,6 +110,7 @@ details.mes summary{padding:12px;font-weight:800;cursor:pointer}
 <div class="brushes" id="brushes"></div>
 <div id="kp" class="sum" style="display:none;margin:8px 0"><div id="ks" style="font-size:14px"></div>
 <div class="modes" style="margin:8px 0 4px"><button id="kb1">▶ Iniciar turno</button><button id="kb2">■ Finalizar turno</button></div>
+<label class="chk" id="kxl"><input type="checkbox" id="kxs">Este turno es extra (todas sus horas son extras)</label>
 <button id="kb3" style="font-size:12px;display:none;margin-bottom:6px">Descartar turno en curso</button><div id="kw"></div></div>
 <div class="hint" id="hint"></div>
 <div class="dow"><div>DOM</div><div>LUN</div><div>MAR</div><div>MIÉ</div><div>JUE</div><div>VIE</div><div>SÁB</div></div>
@@ -250,7 +251,7 @@ function report(f,t){
    if(wk!==curWk){flush();curWk=wk;wst=new Date(d)}wla=new Date(d);
    const s=SH.find(z=>z.id===x.r.s),tt=CFG.t[x.r.s],o2=x.r.o2||0,o1=(x.r.o||0)-o2,dom=d.getDay()===0||festEff(d),sx=dom?7:0,sh=dom?8:3,sm=dom?9:2;
    const hor=x.mk?'Marcado '+x.lbl:(s?s.n:'')+(tt?' '+tt[0]+'–'+tt[1]:''),ex=[];
-   if(x.mk){if(x.ex)ex.push('+'+hh(x.ex)+' (sobre las horas ordinarias)')}else{if(o1>0)ex.push('+'+o1+' h desde '+(x.r.oh||(tt?tt[1]:'6:00')));if(o2>0)ex.push('+'+o2+' h desde '+(x.r.oh2||(tt?tt[1]:'6:00')))}
+   if(x.mk){if(x.ex)ex.push('+'+hh(x.ex)+(x.xr?' · '+x.xr:''))}else{if(o1>0)ex.push('+'+o1+' h desde '+(x.r.oh||(tt?tt[1]:'6:00')));if(o2>0)ex.push('+'+o2+' h desde '+(x.r.oh2||(tt?tt[1]:'6:00')))}
    const vals=[x.wk/60,x.ex/60];ks.forEach(k=>{vals.push((A[k]||0)/60);vals.push((A[k]||0)/60*base*P[k])});vals.push(pb,vr,ve,pb+vr+ve);
    const row=[{v:fd(d),s:sx},{v:DN[d.getDay()],s:sx},{v:hor,s:sx},{v:ex.join(' y '),s:sx},{v:festEff(d)?'Festivo':(d.getDay()===0?'Domingo':''),s:sx}];
    vals.forEach((v,i)=>{wacc[i]+=v;tacc[i]+=v;row.push(v===0&&i>=2&&i<2+ks.length*2||v===0&&i>=NC-3&&i<NC-1?{v:'',s:isHr(i)?sh:sm}:{v,s:isHr(i)?sh:sm})});
@@ -391,7 +392,7 @@ function auxMonthly(){return CFG.aux>0?CFG.aux:(CFG.sal>0&&CFG.sal<=2*SMMLV?AUX2
 function qn(vr,ve,q,dm,dq){const AX=auxMonthly(),m=CFG.auxq||'2',dly=AX/30;let aux,nd=0;
  if(CFG.auxm==='M')aux=m==='0'?AX/2:(String(q)===m?AX:0);else{nd=m==='0'?(dq||0):(String(q)===m?(dm||0):0);aux=dly*nd}
  const sal=CFG.sal/2,g=sal+vr+ve,d=g*(CFG.dsc||0)/100;return{sal,aux,nd,vr,ve,g,d,net:g+aux-d}}
-const ft=ms=>{const d=new Date(ms),m=d.getMinutes();return d.getHours()+(m?':'+String(m).padStart(2,'0'):'')},p2=n=>String(n).padStart(2,'0'),toL=ms=>{const d=new Date(ms);return iso(d)+'T'+p2(d.getHours())+':'+p2(d.getMinutes())};
+const ft2=ms=>{const d=new Date(ms);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')},ft=ms=>{const d=new Date(ms),m=d.getMinutes();return d.getHours()+(m?':'+String(m).padStart(2,'0'):'')},p2=n=>String(n).padStart(2,'0'),toL=ms=>{const d=new Date(ms);return iso(d)+'T'+p2(d.getHours())+':'+p2(d.getMinutes())};
 const hh=m=>{m=Math.max(0,Math.round(m));const h=Math.floor(m/60),n=m%60;return h+' h'+(n?' '+n+' min':'')},mesC=d=>d.toLocaleDateString('es',{month:'short'}),ftl=ms=>{const d=new Date(ms),t=new Date();return (iso(d)===iso(t)?'':d.getDate()+' '+mesC(d)+', ')+d.toLocaleTimeString('es',{hour:'numeric',minute:'2-digit'})};
 const mkShift=r=>{if(!(r.mk&&r.mk.length))return null;const h=new Date(r.mk[0][0]).getHours();return h>=4&&h<12?'M':h>=12&&h<19?'T':'N'};
 const WKC={},wkMeta=()=>(CFG.wm>0?CFG.wm:42)*60,wkSt=()=>CFG.ws===1?1:0;
@@ -400,29 +401,29 @@ function wkInfo(dt){const st=wkSt(),d0=new Date(dt.getFullYear(),dt.getMonth(),d
  for(let i=0;i<8;i++){const dd=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+i),k=iso(dd),r=data[k]||{};days.push(k);if(i<7&&r.mk&&r.mk.length){has[i]=1;r.mk.forEach(p=>iv.push({s:p[0],e:p[1],i,x:p[2]}))}sig+='|'+(r.f||'')+(i<7&&r.mk?JSON.stringify(r.mk):'')}
  let fc=0;for(let i=0;i<7;i++){const dd=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+i);if(dd.getDay()!==0&&festEff(dd)&&!has[i])fc++}
  sig+='|'+fc;const hit=WKC[days[0]];if(hit&&hit.sig===sig)return hit;
- iv.sort((a,b)=>a.s-b.s);const res=[0,1,2,3,4,5,6].map(()=>({A:{},wk:0,ex:0,lbl:[]})),meta=Math.max(0,wkMeta()-fc*wkMeta()/6),lim=dhv()>0?dhv()*60:1e9,ch=[],daily={};let tot=0,ot=0;
+ iv.sort((a,b)=>a.s-b.s);const res=[0,1,2,3,4,5,6].map(()=>({A:{},wk:0,ex:0,lbl:[],xr:[]})),meta=Math.max(0,wkMeta()-fc*wkMeta()/6),lim=dhv()>0?dhv()*60:1e9,ch=[],daily={};let tot=0,ot=0;
  iv.forEach(p=>{const s0=nm(p.s,1),n=Math.round((nm(p.e,0)-s0)/60000),sd0=new Date(s0),sdv=new Date(sd0.getFullYear(),sd0.getMonth(),sd0.getDate());
-  walk(s0,n,(m,nt,d)=>{if(p.x){ch.push({i:p.i,m,nt,d,x:2,e:m});tot+=m;return}
+  walk(s0,n,(m,nt,d,t0)=>{if(p.x){ch.push({i:p.i,m,nt,d,x:2,e:m,t:t0});tot+=m;return}
    const dl=daily[p.i]||0,cand=Math.max(0,Math.min(m,lim-dl)),xs=m-cand;
-   if(cand>0)ch.push({i:p.i,m:cand,nt,d,x:0,e:0});if(xs>0)ch.push({i:p.i,m:xs,nt,d,x:1,e:0});daily[p.i]=dl+cand;tot+=m;ot+=m},sdv);
+   if(cand>0)ch.push({i:p.i,m:cand,nt,d,x:0,e:0,t:t0});if(xs>0)ch.push({i:p.i,m:xs,nt,d,x:1,e:0,t:t0+cand*60000});daily[p.i]=dl+cand;tot+=m;ot+=m},sdv);
   if(n>0)res[p.i].lbl.push(ft(s0)+'-'+ft(s0+n*60000))});
  let need=Math.max(0,ot-meta);
  for(const f of [1,0]){for(let k=ch.length-1;k>=0&&need>0;k--){const c=ch[k];if(c.x===f){const t=Math.min(c.m-c.e,need);c.e+=t;need-=t}}}
  ch.forEach(c=>{const o=res[c.i],om=c.m-c.e;
   if(om){const k=c.d?(c.nt?'rdn':'rd'):(c.nt?'rn':null);o.wk+=om;if(k)o.A[k]=(o.A[k]||0)+om}
-  if(c.e){const k=c.d?(c.nt?'edn':'edd'):(c.nt?'en':'ed');o.ex+=c.e;o.A[k]=(o.A[k]||0)+c.e}});
+  if(c.e){const k=c.d?(c.nt?'edn':'edd'):(c.nt?'en':'ed');o.ex+=c.e;o.A[k]=(o.A[k]||0)+c.e;const a0=c.t+(c.m-c.e)*60000,b0=c.t+c.m*60000,lr=o.xr[o.xr.length-1];if(lr&&lr[1]===a0)lr[1]=b0;else o.xr.push([a0,b0])}});
  const out={sig,res,tot,cum:ot-Math.max(0,ot-meta),d0,meta,fc};WKC[days[0]]=out;return out}
-function mkAgg(dt,r){const w=wkInfo(dt),i=Math.round((new Date(dt.getFullYear(),dt.getMonth(),dt.getDate())-w.d0)/864e5),o=w.res[i]||{A:{},wk:0,ex:0,lbl:[]};return{r,A:o.A,wk:o.wk,ex:o.ex,base:o.wk+o.ex>0,mk:true,lbl:o.lbl.join(' · ')}}
+function mkAgg(dt,r){const w=wkInfo(dt),i=Math.round((new Date(dt.getFullYear(),dt.getMonth(),dt.getDate())-w.d0)/864e5),o=w.res[i]||{A:{},wk:0,ex:0,lbl:[],xr:[]};return{r,A:o.A,wk:o.wk,ex:o.ex,base:o.wk+o.ex>0,mk:true,lbl:o.lbl.join(' · '),xr:o.xr.map(q=>ft2(q[0])+'–'+ft2(q[1])).join(' y ')}}
 function kSave(){try{localStorage.setItem('turnos-cfg',JSON.stringify(CFG))}catch(e){}save()}
 $('mdT').onclick=()=>{CFG.mdo='T';kSave();render()};$('mdK').onclick=()=>{CFG.mdo='K';kSave();render()};
 function kpanel(){if(CFG.mdo!=='K')return;const run=CFG.run,now=Date.now();
- $('kp').className=run?'sum run':'sum';$('ks').innerHTML=run?'Turno en curso desde <b>'+ftl(run)+'</b> · lleva <b>'+hh((now-run)/60000)+'</b>':'Sin turno en curso. Toca ▶ cuando empieces a trabajar.';
- $('kb1').disabled=!!run;$('kb2').disabled=!run;$('kb3').style.display=run?'inline-block':'none';
+ $('kp').className=run?'sum run':'sum';$('ks').innerHTML=run?(CFG.runx?'Turno EXTRA en curso desde <b>':'Turno en curso desde <b>')+ftl(run)+'</b> · lleva <b>'+hh((now-run)/60000)+'</b>':'Sin turno en curso. Toca ▶ cuando empieces a trabajar.';
+ $('kxs').checked=!!CFG.runx;$('kb1').disabled=!!run;$('kb2').disabled=!run;$('kb3').style.display=run?'inline-block':'none';
  const w=wkInfo(new Date()),ex=w.res.reduce((s,o)=>s+o.ex,0),ord=w.res.reduce((q,o)=>q+o.wk,0),pct=Math.min(100,Math.round(ord/w.meta*100)),d2=new Date(w.d0.getFullYear(),w.d0.getMonth(),w.d0.getDate()+6);
  $('kw').innerHTML='<div style="font-size:13px">Semana '+w.d0.getDate()+' '+mesC(w.d0)+' – '+d2.getDate()+' '+mesC(d2)+': <b>'+hh(ord)+' de '+hh(w.meta)+'</b> ordinarias'+(w.fc?' · semana con festivo':'')+(ord<w.meta?' · faltan <b>'+hh(w.meta-ord)+'</b>':'')+(ex?' · extras <b>'+hh(ex)+'</b>':'')+'</div><div style="height:8px;border-radius:4px;background:rgba(255,255,255,.2);margin-top:6px"><div style="height:8px;border-radius:4px;width:'+pct+'%;background:'+(ord>=w.meta?(CFG.xc||'#b39dfa'):'var(--acc)')+'"></div></div>'+(run?'<div class="note">Con el turno en curso llevarías '+hh(w.tot+(now-run)/60000)+' (aún no está guardado en el calendario).</div>':'')}
 $('kb1').onclick=()=>{CFG.run=Math.floor(Date.now()/6e4)*6e4;kSave();render()};
-$('kb2').onclick=()=>{const s=CFG.run,e=Math.floor(Date.now()/6e4)*6e4;if(!s)return;delete CFG.run;if(e-s>=60000){const k=iso(new Date(s)),r=data[k]||(data[k]={});(r.mk=r.mk||[]).push([s,e]);r.mk.sort((a,b)=>a[0]-b[0])}kSave();render()};
-$('kb3').onclick=()=>{delete CFG.run;kSave();render()};
+$('kb2').onclick=()=>{const s=CFG.run,e=Math.floor(Date.now()/6e4)*6e4;if(!s)return;delete CFG.run;if(e-s>=60000){const k=iso(new Date(s)),r=data[k]||(data[k]={});(r.mk=r.mk||[]).push(CFG.runx?[s,e,1]:[s,e]);r.mk.sort((a,b)=>a[0]-b[0])}delete CFG.runx;kSave();render()};
+$('kb3').onclick=()=>{delete CFG.run;delete CFG.runx;kSave();render()};$('kxs').onchange=()=>{CFG.runx=$('kxs').checked?1:0;kSave();kpanel()};
 setInterval(()=>{if(CFG.mdo==='K'&&CFG.run)kpanel()},30000);
 let ksel=null,kt='';
 const kRow=p=>'<div class="hr"><label style="font-size:12px">Entrada<input type="datetime-local" class="kin" value="'+toL(p[0])+'"></label><label style="font-size:12px">Salida<input type="datetime-local" class="kout" value="'+toL(p[1])+'"></label><label class="chk"><input type="checkbox" class="kex"'+(p[2]?' checked':'')+'>Turno extra (todas sus horas son extras)</label><button class="kx">🗑 Quitar este turno</button></div>';
@@ -432,7 +433,7 @@ function kDraft(){const L=[];document.querySelectorAll('#kl .hr').forEach(h=>{co
 function kprev(){const d=pd(ksel),old=data[ksel],L=kDraft(),ov=L.some((q,j)=>j&&q[0]<L[j-1][1]);data[ksel]=Object.assign({},old||{},{mk:L.length?L:undefined,f:fval($('kf').checked,d)});
  const x=dayAgg(d),i=+ksel.slice(8),h=pay(i),dv=dayVal(i),w=wkInfo(d);
  if(old)data[ksel]=old;else delete data[ksel];
- $('kv').innerHTML='<b>Cálculo del día</b><div class="row"><span>Horas ordinarias</span><span>'+hh(x.wk)+'</span></div><div class="row"><span>Horas extras</span><span>'+hh(x.ex)+'</span></div>'+(h||'')+(dv?'<div class="row tot"><span>Valor total del día</span><span>'+cop(dv)+'</span></div>':'')+(ov?'<div class="note" style="color:#b00020">⚠ Hay turnos que se cruzan en el tiempo. Revisa las horas.</div>':'')+'<div class="note">Tiempo que se cuenta: <b>'+(x.lbl||'—')+'</b> ('+({R:'horas cerradas, a la hora más cercana',C:'solo horas completas',E:'minutos exactos'}[CFG.mtm||'R'])+').</div><div class="note">Esa semana llevas '+hh(w.res.reduce((q,o)=>q+o.wk,0))+' ordinarias de '+hh(w.meta)+'. Lo que pase de la meta de la semana cuenta como extra (las últimas horas trabajadas).</div>'}
+ $('kv').innerHTML='<b>Cálculo del día</b><div class="row"><span>Horas ordinarias</span><span>'+hh(x.wk)+'</span></div><div class="row"><span>Horas extras</span><span>'+hh(x.ex)+'</span></div>'+(x.xr?'<div class="note" style="margin:0 0 4px">Las extras son de <b>'+x.xr+'</b></div>':'')+(h||'')+(dv?'<div class="row tot"><span>Valor total del día</span><span>'+cop(dv)+'</span></div>':'')+(ov?'<div class="note" style="color:#b00020">⚠ Hay turnos que se cruzan en el tiempo. Revisa las horas.</div>':'')+'<div class="note">Tiempo que se cuenta: <b>'+(x.lbl||'—')+'</b> ('+({R:'horas cerradas, a la hora más cercana',C:'solo horas completas',E:'minutos exactos'}[CFG.mtm||'R'])+').</div><div class="note">Esa semana llevas '+hh(w.res.reduce((q,o)=>q+o.wk,0))+' ordinarias de '+hh(w.meta)+'. Lo que pase de la meta de la semana cuenta como extra (las últimas horas trabajadas).</div>'}
 function openK(i){ksel=key(Y,M,i);const r=data[ksel]||{};kt=r.s||'';
  $('kdt').textContent=i+' de '+new Date(Y,M,1).toLocaleDateString('es',{month:'long'});
  $('kl').innerHTML=(r.mk||[]).map(kRow).join('');kBind();$('kf').checked=festEff(pd(ksel));$('kax').value=r.ax||'';kTypes();kprev();$('kd').showModal()}
@@ -452,7 +453,7 @@ function holidays(y){if(HOL[y])return HOL[y];const S={},add=d=>{S[iso(d)]=1},mon
 function festAuto(d){return !!holidays(d.getFullYear())[iso(d)]}
 function festEff(d){const r=data[iso(d)];return r&&r.f==='N'?false:(r&&r.f)?true:festAuto(d)}
 function fval(c,d){const a=festAuto(d);return c?(a?undefined:true):(a?'N':undefined)}
-function walk(t,n,cb,sd){const byShift=CFG.fm==='S'&&sd,fs=byShift?festEff(sd):false;while(n>0){const x=new Date(t),h=x.getHours(),mi=x.getMinutes(),b=h<6?(6-h)*60-mi:h<19?(19-h)*60-mi:(24-h)*60-mi,m=Math.min(n,b);cb(m,h>=19||h<6,x.getDay()===0||(byShift?fs:festEff(x)));t+=m*60000;n-=m}}
+function walk(t,n,cb,sd){const byShift=CFG.fm==='S'&&sd,fs=byShift?festEff(sd):false;while(n>0){const x=new Date(t),h=x.getHours(),mi=x.getMinutes(),b=h<6?(6-h)*60-mi:h<19?(19-h)*60-mi:(24-h)*60-mi,m=Math.min(n,b);cb(m,h>=19||h<6,x.getDay()===0||(byShift?fs:festEff(x)),t);t+=m*60000;n-=m}}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 window.addEventListener('error',e=>{const b=$('err');if(b){b.style.display='block';b.textContent='⚠ Ocurrió un error ('+(e.message||'desconocido')+'). Tus datos siguen guardados. Descarga una copia en ⚙️ y vuelve a abrir la app.'}});
 $('bkd').onclick=()=>{const b=new Blob([JSON.stringify({app:'turnos',v:1,t:Date.now(),data,cfg:CFG})],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='copia-turnos-'+iso(new Date())+'.json';document.body.appendChild(a);a.click();a.remove()};
