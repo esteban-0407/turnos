@@ -1,17 +1,68 @@
 {
-  "name": "Mis turnos y horas extras",
+  "name": "Mis turnos",
   "short_name": "Mis turnos",
-  "description": "Calendario de turnos con control de horas extras y recargos (Colombia)",
+  "description": "Registra tus turnos y calcula recargos, horas extras y pagos por quincena (Colombia).",
   "lang": "es",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f2f2f2",
-  "theme_color": "#2a7f7a",
+  "background_color": "#EDF0F5",
+  "theme_color": "#0F1E33",
   "icons": [
-    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
-  ]
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "/turnos/",
+  "categories": [
+    "productivity",
+    "business"
+  ],
+  "screenshots": [
+    {
+      "src": "screenshots/captura-1.jpg",
+      "sizes": "540x960",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Calendario de turnos con extras y recargos"
+    },
+    {
+      "src": "screenshots/captura-2.jpg",
+      "sizes": "540x960",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Modo marcado: inicia y finaliza tu turno"
+    },
+    {
+      "src": "screenshots/captura-3.jpg",
+      "sizes": "540x960",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Pago estimado por quincena"
+    },
+    {
+      "src": "screenshots/captura-4.jpg",
+      "sizes": "540x960",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Fechas de corte y pago por mes"
+    }
+  ],
+  "prefer_related_applications": false
 }

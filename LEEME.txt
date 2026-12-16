@@ -1,17 +1,16 @@
-MIS TURNOS - App instalable (PWA)
+MIS TURNOS - paquete de la aplicación (PWA)
 
-OPCION A - Netlify (la más fácil, gratis)
-1. Entra a app.netlify.com/drop (crea cuenta gratis si te la pide).
-2. Descomprime este zip y arrastra la CARPETA con los archivos a esa página.
-3. Te da un enlace https://... Ábrelo en Chrome del teléfono.
-4. Menú (3 puntos) > "Instalar app" o "Añadir a la pantalla de inicio".
+ARCHIVOS PARA SUBIR AL REPOSITORIO "turnos" EN GITHUB
+  index.html, sw.js, manifest.webmanifest, privacidad.html
+  carpeta icons/        (iconos de la app)
+  carpeta screenshots/  (capturas que usa el manifiesto)
 
-OPCION B - GitHub Pages
-1. Crea un repositorio nuevo y sube todos los archivos (index.html, manifest.webmanifest, sw.js y la carpeta icons).
-2. Settings > Pages > Deploy from a branch > main > / (root).
-3. Abre el enlace en Chrome y elige "Instalar app".
+CÓMO ACTUALIZAR
+  1. En GitHub: Add file > Upload files, arrastra los archivos (reemplazan a los anteriores).
+  2. Commit changes y espera 1 o 2 minutos.
+  3. Abre la app: si hay una versión nueva, aparece el aviso "Actualizar".
 
-Notas:
-- Funciona sin internet después de la primera carga.
-- Los datos se guardan en el teléfono (almacenamiento del navegador). Si borras los datos de Chrome o desinstalas la app, se pierden.
-- Para ver cambios después de actualizar los archivos, cambia el nombre en sw.js (const C='turnos-v1' a 'turnos-v2').
+ANTES DE PUBLICAR EN GOOGLE PLAY
+  - En privacidad.html cambia [Tu nombre] y [tu correo].
+  - Genera el paquete (AAB) en pwabuilder.com con la dirección https://esteban-0407.github.io/turnos/
+  - Agrega la huella SHA-256 de Play a .well-known/assetlinks.json (repositorio esteban-0407.github.io).
